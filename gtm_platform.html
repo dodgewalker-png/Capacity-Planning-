@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTM Planning Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff; --bg2: #f5f4f0; --bg3: #eeece7;
+  --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+  --text: #1a1a18; --text2: #5f5e5a; --text3: #888780;
+  --green: #3B6D11; --green-bg: #EAF3DE;
+  --amber: #BA7517; --amber-bg: #FAEEDA;
+  --red: #A32D2D; --red-bg: #FCEBEB;
+  --blue: #185FA5; --blue-bg: #E6F1FB;
+  --purple: #534AB7; --purple-bg: #EEEDFE;
+  --teal: #0F6E56; --teal-bg: #E1F5EE;
+  --coral: #D85A30; --coral-bg: #FAECE7;
+  --radius: 10px; --radius-sm: 6px;
+}
+body { font-family: -apple-system, 'Segoe UI', sans-serif; background: var(--bg2); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+/* ── Top nav ── */
+.top-nav { background: var(--bg); border-bottom: 0.5px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.top-nav-inner { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 0; }
+.nav-brand { font-size: 13px; font-weight: 700; color: var(--text); padding: 0 20px 0 0; border-right: 0.5px solid var(--border); margin-right: 8px; letter-spacing: -0.01em; white-space: nowrap; line-height: 48px; }
+.nav-tab { padding: 0 18px; font-size: 13px; font-weight: 500; color: var(--text3); cursor: pointer; border: none; background: none; height: 48px; border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--text); border-bottom-color: var(--text); }
+
+/* ── Shared page layout ── */
+.page { display: none; max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+.page.active { display: block; }
+.page-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.page-subtitle { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+.section { margin-bottom: 24px; }
+.section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text3); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 0.5px solid var(--border); }
+.card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin-bottom: 20px; }
+
+/* ── Metric cards ── */
+.metric-card { border-radius: var(--radius-sm); padding: 14px 16px; }
+.metric-card.green { background: var(--green-bg); }
+.metric-card.blue { background: var(--blue-bg); }
+.metric-card.amber { background: var(--amber-bg); }
+.metric-card.purple { background: var(--purple-bg); }
+.metric-card.teal { background: var(--teal-bg); }
+.metric-card.coral { background: var(--coral-bg); }
+.metric-card.gray { background: var(--bg3); }
+.metric-label { font-size: 11px; color: var(--text3); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+.metric-value { font-size: 22px; font-weight: 600; color: var(--text); }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* ── Forms ── */
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+.field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 5px; }
+input[type=number], input[type=text], select, textarea {
+  width: 100%; padding: 7px 10px; font-size: 13px;
+  border: 0.5px solid var(--border2); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-row input[type=range] { flex: 1; accent-color: var(--blue); }
+.range-val { font-size: 13px; font-weight: 600; min-width: 44px; text-align: right; color: var(--text); }
+
+/* ── Rep rows ── */
+.rep-row { display: grid; gap: 8px; align-items: end; margin-bottom: 8px; border-radius: var(--radius-sm); padding: 6px; transition: background 0.2s; }
+.rep-row.highlight-attrition { background: var(--red-bg); }
+.rep-row.highlight-promoted { background: var(--green-bg); }
+.tier-badge { display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;border-radius:4px;padding:2px 6px;letter-spacing:0.04em; }
+.tier1 { background:#E6F1FB;color:#185FA5; }
+.tier2 { background:#EAF3DE;color:#3B6D11; }
+.tier3 { background:#EEEDFE;color:#534AB7; }
+
+/* ── Version save bar ── */
+.version-bar { display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px; }
+.version-bar-left { display:flex;align-items:baseline;gap:8px; }
+.btn-save-version { display:inline-flex;align-items:center;gap:6px;background:var(--text);color:#fff;border:none;border-radius:var(--radius-sm);padding:7px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:opacity 0.15s; }
+.btn-save-version:hover { opacity:0.82; }
+.btn-compare { display:inline-flex;align-items:center;gap:6px;background:none;border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:7px 16px;font-size:13px;cursor:pointer;color:var(--text2);transition:background 0.15s; }
+.btn-compare:hover { background:var(--bg2); }
+.version-count { font-size:12px;color:var(--text3); }
+
+/* ── Versions drawer ── */
+.versions-drawer { background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px; }
+.versions-drawer-title { font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);margin-bottom:12px; }
+.version-item { display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border); }
+.version-item:last-child { border-bottom:none; }
+.version-item-info { flex:1; }
+.version-name { font-size:13px;font-weight:500;color:var(--text); }
+.version-ts { font-size:11px;color:var(--text3);margin-top:1px; }
+.version-actions { display:flex;gap:6px; }
+.btn-v { background:none;border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:4px 10px;font-size:12px;cursor:pointer;color:var(--text2);transition:all 0.15s; }
+.btn-v:hover { background:var(--bg2); }
+.btn-v.restore { color:var(--blue);border-color:var(--blue); }
+.btn-v.restore:hover { background:var(--blue-bg); }
+.btn-v.danger:hover { background:var(--red-bg);color:var(--red);border-color:var(--red); }
+.version-check { width:16px;height:16px;accent-color:var(--blue); }
+
+/* ── Compare panel ── */
+.compare-panel { background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:20px;overflow:hidden; }
+.compare-header { display:grid;grid-template-columns:1fr 1fr;border-bottom:0.5px solid var(--border); }
+.compare-col-head { padding:12px 16px;font-size:12px;font-weight:600;color:var(--text2); }
+.compare-col-head:first-child { border-right:0.5px solid var(--border); }
+.compare-row { display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;border-bottom:0.5px solid var(--border); }
+.compare-row:last-child { border-bottom:none; }
+.compare-row-label { padding:8px 16px;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;border-right:0.5px solid var(--border);background:var(--bg2); }
+.compare-cell { padding:8px 16px;font-size:14px;font-weight:600; }
+.compare-cell:first-of-type { border-right:0.5px solid var(--border); }
+.compare-delta-pos { color:var(--green); }
+.compare-delta-neg { color:var(--red); }
+.rep-row label { font-size: 11px; color: var(--text3); display: block; margin-bottom: 3px; }
+.rep-row input, .rep-row select { font-size: 12px; }
+.btn-remove { background: none; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); padding: 7px 11px; cursor: pointer; font-size: 16px; color: var(--text3); line-height: 1; transition: all 0.15s; }
+.btn-remove:hover { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+.btn-add { display: inline-flex; align-items: center; gap: 5px; background: none; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); padding: 8px 16px; font-size: 13px; cursor: pointer; color: var(--text2); margin-top: 6px; transition: background 0.15s; }
+.btn-add:hover { background: var(--bg2); }
+.btn-primary { background: var(--text); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 20px; font-size: 13px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; }
+.btn-primary:hover { opacity: 0.85; }
+
+/* ── Inner tabs ── */
+.inner-tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+.inner-tab { background: none; border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 7px 16px; font-size: 13px; cursor: pointer; color: var(--text2); transition: all 0.15s; }
+.inner-tab.active { background: var(--bg); border-color: var(--border2); color: var(--text); font-weight: 500; }
+
+/* ── Charts ── */
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; font-size: 12px; color: var(--text2); }
+.legend span { display: flex; align-items: center; gap: 5px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.chart-wrap { position: relative; width: 100%; height: 260px; }
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { font-weight: 500; color: var(--text2); text-align: right; padding: 7px 10px; border-bottom: 0.5px solid var(--border); white-space: nowrap; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+th:first-child { text-align: left; }
+td { text-align: right; padding: 6px 10px; color: var(--text); border-bottom: 0.5px solid var(--border); font-size: 12px; }
+td:first-child { text-align: left; font-weight: 500; white-space: nowrap; }
+tr.alt td { background: var(--bg2); }
+tfoot td { font-weight: 600; border-top: 1px solid var(--border2); border-bottom: none; }
+td.pos { color: var(--green); font-weight: 600; }
+td.neg { color: var(--red); font-weight: 600; }
+
+/* ── Season / activity ── */
+.season-table { width: 100%; border-collapse: collapse; }
+.season-table th { font-size: 11px; font-weight: 500; color: var(--text3); text-align: left; padding: 0 8px 8px 0; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 0.5px solid var(--border); }
+.season-table th:last-child { text-align: right; }
+.season-table td { padding: 5px 8px 5px 0; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+.season-table tr:last-child td { border-bottom: none; }
+.season-table td:first-child { font-size: 12px; font-weight: 500; color: var(--text); min-width: 36px; }
+.season-table td:last-child { text-align: right; font-size: 12px; font-weight: 600; color: var(--text); min-width: 60px; }
+.pct-total-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--border); font-size: 12px; }
+.ok { color: var(--green); font-weight: 600; }
+.warn { color: var(--red); font-weight: 600; }
+
+/* ── Funnel preview ── */
+.funnel-stage { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
+.funnel-bar-wrap { flex: 1; height: 32px; }
+.funnel-bar { height: 100%; border-radius: var(--radius-sm); display: flex; align-items: center; padding: 0 10px; transition: width 0.2s; min-width: 40px; }
+.funnel-bar span { font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
+.funnel-label { font-size:11px; color: var(--text3); min-width: 72px; text-align: right; }
+.funnel-arrow { font-size: 10px; color: var(--text3); margin: 1px 0 1px 82px; }
+
+/* ── Actuals weekly entry ── */
+.week-entry { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 12px; }
+.week-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.week-label { font-size: 13px; font-weight: 600; }
+.week-date { font-size: 12px; color: var(--text3); }
+.actuals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.actuals-section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 8px; padding-bottom: 5px; border-bottom: 0.5px solid var(--border); }
+.actuals-field { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.actuals-field label { font-size: 12px; color: var(--text2); }
+.actuals-field input { width: 80px; padding: 4px 8px; font-size: 12px; text-align: right; }
+
+/* ── Company plan vs actual ── */
+.plan-vs-actual { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.pva-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+.pva-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.pva-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+.pva-plan { color: var(--text3); }
+.pva-actual { font-weight: 600; }
+.pva-delta { font-size: 11px; font-weight: 600; }
+.pva-delta.pos { color: var(--green); }
+.pva-delta.neg { color: var(--red); }
+
+/* ── Progress bar ── */
+.progress-wrap { height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress-bar { height: 100%; border-radius: 3px; transition: width 0.3s; }
+
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+  .actuals-grid { grid-template-columns: 1fr; }
+  .plan-vs-actual { grid-template-columns: 1fr; }
+  .nav-brand { display: none; }
+  .nav-tab { padding: 0 10px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Top navigation ── -->
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <div class="nav-brand">Soraban GTM</div>
+    <button class="nav-tab active" onclick="showPage('bdr', this)">BDR Capacity</button>
+    <button class="nav-tab" onclick="showPage('ae', this)">AE Capacity</button>
+    <button class="nav-tab" onclick="showPage('marketing', this)">Marketing Pipeline</button>
+    <button class="nav-tab" onclick="showPage('actuals', this)">Actuals</button>
+    <button class="nav-tab" onclick="showPage('company', this)">Company Plan</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     BDR CAPACITY PAGE
+══════════════════════════════════════════════ -->
+<div id="page-bdr" class="page active">
+  <div class="version-bar">
+    <div class="version-bar-left">
+      <p class="page-title" style="margin:0">BDR Capacity</p>
+      <span class="version-count" id="bdr_versionCount"></span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-compare" onclick="toggleVersions('bdr')">⏱ Versions</button>
+      <button class="btn-save-version" onclick="saveVersion('bdr')">↓ Save version</button>
+    </div>
+  </div>
+  <div id="bdr_versionsDrawer" style="display:none;"></div>
+  <p class="page-subtitle">Annual quota per rep, distributed by season — model meetings, funnel conversion, and revenue across your BDR team.</p>
+
+  <div class="section">
+    <div class="section-title">Baseline settings</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="field"><label>Average quota attainment</label><div class="range-row"><input type="range" id="bdr_attainment" min="40" max="120" step="5" value="75" oninput="document.getElementById('bdr_attainmentVal').textContent=this.value+'%';bdrRebuild()"><span class="range-val" id="bdr_attainmentVal">75%</span></div></div>
+        <div class="field"><label>Ramp duration (months to full productivity)</label><input type="number" id="bdr_rampMonths" value="3" min="1" max="9" oninput="bdrBuildRampSliders();bdrRecalc()"></div>
+        <div class="field"><label>Ramp productivity by month</label><div id="bdr_rampSliders"></div></div>
+        <div class="field"><label>Forecast start month</label>
+          <select id="bdr_startMonth" onchange="bdrRebuild()">
+            <option value="0">January</option><option value="1" selected>February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
+          </select></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Funnel conversion rates &amp; activity targets</div>
+    <div class="card" style="padding:0;overflow:hidden;">
+
+      <!-- Top: conversion inputs in a connected pipeline strip -->
+      <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;background:var(--bg2);border-bottom:0.5px solid var(--border);">
+
+        <div style="padding:16px 18px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:10px;">Outbound activity</div>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Dial → conversation</div>
+            <div class="range-row"><input type="range" id="bdr_dialToConv" min="1" max="40" step="1" value="8" oninput="document.getElementById('bdr_dialToConvVal').textContent=this.value+'%';bdrRecalcActivity()"><span class="range-val" id="bdr_dialToConvVal" style="font-size:13px;">8%</span></div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Conversation → scheduled</div>
+            <div class="range-row"><input type="range" id="bdr_convToSched" min="1" max="60" step="1" value="20" oninput="document.getElementById('bdr_convToSchedVal').textContent=this.value+'%';bdrRecalcActivity()"><span class="range-val" id="bdr_convToSchedVal" style="font-size:13px;">20%</span></div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">No-show rate</div>
+            <div class="range-row"><input type="range" id="bdr_noshow" min="0" max="60" step="1" value="20" oninput="document.getElementById('bdr_noshowVal').textContent=this.value+'%';bdrRecalc()"><span class="range-val" id="bdr_noshowVal" style="font-size:13px;">20%</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;padding:0 4px;color:var(--text3);font-size:18px;line-height:1;">→</div>
+
+        <div style="padding:16px 18px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:10px;">Deal conversion</div>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Meeting held → deal</div>
+            <div class="range-row"><input type="range" id="bdr_meetToDemo" min="10" max="100" step="1" value="60" oninput="document.getElementById('bdr_meetToDemoVal').textContent=this.value+'%';bdrRecalc()"><span class="range-val" id="bdr_meetToDemoVal" style="font-size:13px;">60%</span></div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Deal → closed won</div>
+            <div class="range-row"><input type="range" id="bdr_winRate" min="5" max="80" step="1" value="25" oninput="document.getElementById('bdr_winRateVal').textContent=this.value+'%';bdrRecalc()"><span class="range-val" id="bdr_winRateVal" style="font-size:13px;">25%</span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="font-size:11px;color:var(--text2);white-space:nowrap;">Avg deal value</div>
+            <input type="number" id="bdr_dealValue" value="8000" step="500" oninput="bdrRecalc()" style="width:90px;font-size:12px;padding:5px 8px;">
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;padding:0 4px;color:var(--text3);font-size:18px;line-height:1;">→</div>
+
+        <!-- Weekly activity targets -->
+        <div style="padding:16px 18px;background:var(--bg);">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:10px;">Weekly targets — T2 fully ramped</div>
+          <div id="bdr_activityTargets"></div>
+          <div style="margin-top:12px;padding-top:10px;border-top:0.5px solid var(--border);display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;color:var(--text2);">Working weeks/mo</span>
+            <input type="number" id="bdr_weeksPerMonth" value="4.3" step="0.1" min="1" max="6" style="width:60px;font-size:12px;padding:4px 8px;" oninput="bdrRecalcActivity()">
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;padding:0 4px;color:var(--text3);font-size:18px;line-height:1;">→</div>
+
+        <!-- Annual funnel preview -->
+        <div style="padding:16px 18px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:10px;">Annual funnel — T2 at avg attainment</div>
+          <div id="bdr_funnelPreview"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Seasonal distribution</div>
+    <div class="card">
+      <p style="font-size:12px;color:var(--text3);margin-bottom:14px;">Monthly meetings target uses <strong>Tier 2 quota</strong> as the seasonal baseline. Each rep's actual monthly target scales by their tier quota. % of Tier 2 annual quota shown for reference. <button onclick="bdrResetSeason()" style="background:none;border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:3px 10px;font-size:11px;cursor:pointer;color:var(--text2);margin-left:8px;">↺ Reset to defaults</button></p>
+      <table class="season-table"><thead><tr><th>Month</th><th>% of annual quota + slider</th><th style="text-align:right">T1 target</th><th style="text-align:right">T2 target</th><th style="text-align:right">T3 target</th></tr></thead><tbody id="bdr_seasonRows"></tbody></table>
+      <div class="pct-total-row"><span>Total allocation — must equal 100%</span><span id="bdr_pctTotal" class="ok">100%</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Cost settings</div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;margin-bottom:16px;">
+
+        <!-- Tier 1 -->
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--border);">
+            <span class="tier-badge tier1">T1</span>
+            <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);">Tier 1</span>
+          </div>
+          <div class="field"><label>Annual meetings quota</label><input type="number" id="bdr_t1_quota" value="100" step="5" oninput="bdrUpdateSeason();bdrRecalc()"></div>
+          <div class="field"><label>Base salary ($)</label><input type="number" id="bdr_t1_base" value="50000" step="1000" oninput="bdrRecalc()"></div>
+          <div class="field"><label>Meetings OTC ($)</label><input type="number" id="bdr_t1_otc" value="15000" step="500" oninput="bdrRecalc()"></div>
+          <div id="bdr_t1_preview" style="background:var(--bg2);border-radius:var(--radius-sm);padding:10px 12px;margin-top:10px;font-size:12px;"></div>
+        </div>
+
+        <!-- Tier 2 -->
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--border);">
+            <span class="tier-badge tier2">T2</span>
+            <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);">Tier 2</span>
+          </div>
+          <div class="field"><label>Annual meetings quota</label><input type="number" id="bdr_t2_quota" value="120" step="5" oninput="bdrRebuild()"></div>
+          <div class="field"><label>Base salary ($)</label><input type="number" id="bdr_t2_base" value="55000" step="1000" oninput="bdrRecalc()"></div>
+          <div class="field"><label>Meetings OTC ($)</label><input type="number" id="bdr_t2_otc" value="20000" step="500" oninput="bdrRecalc()"></div>
+          <div id="bdr_t2_preview" style="background:var(--bg2);border-radius:var(--radius-sm);padding:10px 12px;margin-top:10px;font-size:12px;"></div>
+        </div>
+
+        <!-- Tier 3 -->
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--border);">
+            <span class="tier-badge tier3">T3</span>
+            <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);">Tier 3</span>
+          </div>
+          <div class="field"><label>Annual meetings quota</label><input type="number" id="bdr_t3_quota" value="100" step="5" oninput="bdrUpdateSeason();bdrRecalc()"></div>
+          <div class="field"><label>Annual bookings quota ($)</label><input type="number" id="bdr_t3_bkgQuota" value="120000" step="5000" oninput="bdrRecalc()"></div>
+          <div class="field"><label>Base salary ($)</label><input type="number" id="bdr_t3_base" value="65000" step="1000" oninput="bdrRecalc()"></div>
+          <div class="field"><label>Meetings OTC ($)</label><input type="number" id="bdr_t3_otc" value="15000" step="500" oninput="bdrRecalc()"></div>
+          <div class="field"><label>Bookings OTC ($)</label><input type="number" id="bdr_t3_bkgOtc" value="25000" step="500" oninput="bdrRecalc()"></div>
+          <div id="bdr_t3_preview" style="background:var(--bg2);border-radius:var(--radius-sm);padding:10px 12px;margin-top:10px;font-size:12px;"></div>
+        </div>
+
+        <!-- Manager -->
+        <div>
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--border);">Manager</div>
+          <div class="field"><label>Base salary ($)</label><input type="number" id="bdr_mgrBase" value="90000" step="1000" oninput="bdrRecalc()"></div>
+          <div class="field"><label>On-target commission ($)</label><input type="number" id="bdr_mgrOTC" value="30000" step="1000" oninput="bdrRecalc()"></div>
+          <div class="field"><label>% of deployed quota</label><div class="range-row"><input type="range" id="bdr_mgrQuotaPct" min="50" max="100" step="1" value="85" oninput="document.getElementById('bdr_mgrQuotaPctVal').textContent=this.value+'%';bdrRecalc()"><span class="range-val" id="bdr_mgrQuotaPctVal">85%</span></div></div>
+          <div id="bdr_mgr_preview" style="background:var(--bg2);border-radius:var(--radius-sm);padding:10px 12px;margin-top:10px;font-size:12px;"></div>
+        </div>
+
+      </div>
+      <p style="font-size:11px;color:var(--text3);">Tier 3 commission = meetings OTC × (meetings held ÷ meetings quota) + bookings OTC × (bookings ÷ bookings quota). Assign tiers to reps in the sections below.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Legacy reps (currently fully ramped)</div>
+    <div class="card">
+      <p style="font-size:12px;color:var(--text3);margin-bottom:14px;">Existing ramped reps. Set attrition or promotion date if known.</p>
+      <div id="bdr_legacyReps"></div>
+      <button class="btn-add" onclick="bdrAddLegacyRep()">+ Add rep</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">New hires</div>
+    <div class="card">
+      <p style="font-size:12px;color:var(--text3);margin-bottom:14px;">Planned or recent hires. They ramp over the configured duration before hitting full quota.</p>
+      <div id="bdr_newHires"></div>
+      <button class="btn-add" onclick="bdrAddNewHire()">+ Add new hire</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Output summary</div>
+    <div class="grid-5" id="bdr_summaryCards"></div>
+    <div id="bdr_costCards" class="grid-5" style="margin-top:10px;margin-bottom:20px;"></div>
+    <div class="card">
+      <div class="inner-tabs">
+        <button class="inner-tab active" onclick="bdrSwitchTab('meetings',this)">Meetings held</button>
+        <button class="inner-tab" onclick="bdrSwitchTab('pipeline',this)">Pipeline</button>
+        <button class="inner-tab" onclick="bdrSwitchTab('bookings',this)">Bookings</button>
+        <button class="inner-tab" onclick="bdrSwitchTab('capacity',this)">Headcount</button>
+        <button class="inner-tab" onclick="bdrSwitchTab('cost',this)">Cost</button>
+        <button class="inner-tab" onclick="bdrSwitchTab('table',this)">Monthly table</button>
+      </div>
+      <div id="bdr_paneMeetings"><div class="legend"><span><span class="legend-dot" style="background:#3B6D11"></span>Full ramp</span><span><span class="legend-dot" style="background:#BA7517"></span>Ramping reps</span></div><div class="chart-wrap"><canvas id="bdr_meetingsChart"></canvas></div></div>
+      <div id="bdr_panePipeline" style="display:none"><div class="legend"><span><span class="legend-dot" style="background:#3B6D11"></span>Full ramp</span><span><span class="legend-dot" style="background:#BA7517"></span>Ramping reps</span></div><div class="chart-wrap"><canvas id="bdr_pipelineChart"></canvas></div></div>
+      <div id="bdr_paneBookings" style="display:none"><div class="legend"><span><span class="legend-dot" style="background:#185FA5"></span>Full ramp</span><span><span class="legend-dot" style="background:#9FE1CB"></span>Ramping reps</span></div><div class="chart-wrap"><canvas id="bdr_bookingsChart"></canvas></div></div>
+      <div id="bdr_paneCapacity" style="display:none"><div class="legend"><span><span class="legend-dot" style="background:#3B6D11"></span>Full ramp</span><span><span class="legend-dot" style="background:#BA7517"></span>Ramping</span><span><span class="legend-dot" style="background:#9FE1CB"></span>Promoted</span><span><span class="legend-dot" style="background:#A32D2D"></span>Attrition</span></div><div class="chart-wrap"><canvas id="bdr_capacityChart"></canvas></div></div>
+      <div id="bdr_paneCost" style="display:none"><div class="legend"><span><span class="legend-dot" style="background:#534AB7"></span>Rep base</span><span><span class="legend-dot" style="background:#AFA9EC"></span>Rep comm</span><span><span class="legend-dot" style="background:#0F6E56"></span>Mgr base</span><span><span class="legend-dot" style="background:#9FE1CB"></span>Mgr comm</span></div><div class="chart-wrap"><canvas id="bdr_costChart"></canvas></div></div>
+      <div id="bdr_paneTable" style="display:none" class="table-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     AE CAPACITY PAGE
+══════════════════════════════════════════════ -->
+<div id="page-ae" class="page">
+  <div class="version-bar">
+    <div class="version-bar-left">
+      <p class="page-title" style="margin:0">AE Capacity</p>
+      <span class="version-count" id="ae_versionCount"></span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-compare" onclick="toggleVersions('ae')">⏱ Versions</button>
+      <button class="btn-save-version" onclick="saveVersion('ae')">↓ Save version</button>
+    </div>
+  </div>
+  <div id="ae_versionsDrawer" style="display:none;"></div>
+  <p class="page-subtitle">Model AE pipeline generation, deal conversion, and bookings by headcount and ramp.</p>
+
+  <div class="section">
+    <div class="section-title">Baseline settings</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="field"><label>Annual pipeline quota per AE ($)</label><input type="number" id="ae_pipelineQuota" value="1200000" step="50000" oninput="aeRecalc()"></div>
+        <div class="field"><label>Average quota attainment</label><div class="range-row"><input type="range" id="ae_attainment" min="40" max="120" step="5" value="80" oninput="document.getElementById('ae_attainmentVal').textContent=this.value+'%';aeRecalc()"><span class="range-val" id="ae_attainmentVal">80%</span></div></div>
+        <div class="field"><label>Ramp duration (months to full productivity)</label><input type="number" id="ae_rampMonths" value="4" min="1" max="12" oninput="aeBuildRampSliders();aeRecalc()"></div>
+        <div class="field"><label>Ramp productivity by month</label><div id="ae_rampSliders"></div></div>
+        <div class="field"><label>Forecast start month</label>
+          <select id="ae_startMonth" onchange="aeRebuild()">
+            <option value="0">January</option><option value="1" selected>February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
+          </select></div>
+        <div class="field"><label>Forecast start year</label><input type="number" id="ae_startYear" value="2025" min="2024" max="2030" oninput="aeRebuild()"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Deal metrics &amp; conversion</div>
+        <div class="field"><label>Average selling price / ASP ($)</label><input type="number" id="ae_asp" value="8000" step="500" oninput="aeRecalc()"></div>
+        <div class="field"><label>Sales cycle length (months)</label><input type="number" id="ae_salesCycle" value="2" min="1" max="24" oninput="aeRecalc()"></div>
+        <div class="field"><label>SQL → demo conversion rate</label><div class="range-row"><input type="range" id="ae_sqlToDemo" min="10" max="100" step="1" value="70" oninput="document.getElementById('ae_sqlToDemoVal').textContent=this.value+'%';aeRecalc()"><span class="range-val" id="ae_sqlToDemoVal">70%</span></div></div>
+        <div class="field"><label>Demo → close rate</label><div class="range-row"><input type="range" id="ae_demoToClose" min="5" max="80" step="1" value="30" oninput="document.getElementById('ae_demoToCloseVal').textContent=this.value+'%';aeRecalc()"><span class="range-val" id="ae_demoToCloseVal">30%</span></div></div>
+        <div class="field"><label>Win rate (vs. all opportunities)</label><div class="range-row"><input type="range" id="ae_winRate" min="5" max="80" step="1" value="25" oninput="document.getElementById('ae_winRateVal').textContent=this.value+'%';aeRecalc()"><span class="range-val" id="ae_winRateVal">25%</span></div></div>
+        <div style="margin-top:16px;padding-top:14px;border-top:0.5px solid var(--border);">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);margin-bottom:10px;">Per-AE funnel at avg attainment (annual)</div>
+          <div id="ae_funnelPreview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Seasonal distribution</div>
+    <div class="card">
+      <p style="font-size:12px;color:var(--text3);margin-bottom:14px;">Set monthly pipeline target per fully-ramped AE. % of annual quota shown for reference.</p>
+      <table class="season-table"><thead><tr><th>Month</th><th>Monthly pipeline target (per AE, $)</th><th style="text-align:right">% of annual quota</th></tr></thead><tbody id="ae_seasonRows"></tbody></table>
+      <div class="pct-total-row"><span>Annual total</span><span id="ae_pctTotal" class="ok">$1.2M</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Cost settings</div>
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--border);">AE comp</div>
+          <div class="field"><label>Annual base salary per AE ($)</label><input type="number" id="ae_baseSalary" value="75000" step="1000" oninput="aeRecalc()"></div>
+          <div class="field"><label>On-target commission per AE (annual, $)</label><input type="number" id="ae_otcAmount" value="75000" step="1000" oninput="aeRecalc()"></div>
+          <p style="font-size:11px;color:var(--text3);margin-top:2px;">Commission = OTC × (pipeline generated ÷ annual quota).</p>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--border);">Manager comp</div>
+          <div class="field"><label>Annual base salary ($)</label><input type="number" id="ae_mgrBase" value="110000" step="1000" oninput="aeRecalc()"></div>
+          <div class="field"><label>On-target commission (annual, $)</label><input type="number" id="ae_mgrOTC" value="50000" step="1000" oninput="aeRecalc()"></div>
+          <div class="field"><label>% of deployed quota assigned to manager</label><div class="range-row"><input type="range" id="ae_mgrQuotaPct" min="50" max="100" step="1" value="85" oninput="document.getElementById('ae_mgrQuotaPctVal').textContent=this.value+'%';aeRecalc()"><span class="range-val" id="ae_mgrQuotaPctVal">85%</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Legacy AEs (currently fully ramped)</div>
+    <div class="card">
+      <div id="ae_legacyReps"></div>
+      <button class="btn-add" onclick="aeAddLegacyRep()">+ Add AE</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">New hires</div>
+    <div class="card">
+      <div id="ae_newHires"></div>
+      <button class="btn-add" onclick="aeAddNewHire()">+ Add new hire</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Output summary</div>
+    <div class="grid-5" id="ae_summaryCards"></div>
+    <div id="ae_costCards" class="grid-4" style="margin-top:10px;margin-bottom:20px;"></div>
+    <div class="card">
+      <div class="inner-tabs">
+        <button class="inner-tab active" onclick="aeSwitchTab('pipeline',this)">Pipeline</button>
+        <button class="inner-tab" onclick="aeSwitchTab('bookings',this)">Bookings</button>
+        <button class="inner-tab" onclick="aeSwitchTab('capacity',this)">Headcount</button>
+        <button class="inner-tab" onclick="aeSwitchTab('cost',this)">Cost</button>
+        <button class="inner-tab" onclick="aeSwitchTab('table',this)">Monthly table</button>
+      </div>
+      <div id="ae_panePipeline"><div class="legend"><span><span class="legend-dot" style="background:#534AB7"></span>Full ramp</span><span><span class="legend-dot" style="background:#AFA9EC"></span>Ramping</span></div><div class="chart-wrap"><canvas id="ae_pipelineChart"></canvas></div></div>
+      <div id="ae_paneBookings" style="display:none"><div class="legend"><span><span class="legend-dot" style="background:#185FA5"></span>Full ramp</span><span><span class="legend-dot" style="background:#9FE1CB"></span>Ramping</span></div><div class="chart-wrap"><canvas id="ae_bookingsChart"></canvas></div></div>
+      <div id="ae_paneCapacity" style="display:none"><div class="legend"><span><span class="legend-dot" style="background:#534AB7"></span>Full ramp</span><span><span class="legend-dot" style="background:#AFA9EC"></span>Ramping</span><span><span class="legend-dot" style="background:#9FE1CB"></span>Promoted</span><span><span class="legend-dot" style="background:#A32D2D"></span>Attrition</span></div><div class="chart-wrap"><canvas id="ae_capacityChart"></canvas></div></div>
+      <div id="ae_paneCost" style="display:none"><div class="legend"><span><span class="legend-dot" style="background:#534AB7"></span>AE base</span><span><span class="legend-dot" style="background:#AFA9EC"></span>AE comm</span><span><span class="legend-dot" style="background:#0F6E56"></span>Mgr base</span><span><span class="legend-dot" style="background:#9FE1CB"></span>Mgr comm</span></div><div class="chart-wrap"><canvas id="ae_costChart"></canvas></div></div>
+      <div id="ae_paneTable" style="display:none" class="table-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MARKETING PIPELINE PAGE
+══════════════════════════════════════════════ -->
+<div id="page-marketing" class="page">
+  <div class="version-bar">
+    <div class="version-bar-left">
+      <p class="page-title" style="margin:0">Marketing Pipeline</p>
+      <span class="version-count" id="mkt_versionCount"></span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-compare" onclick="toggleVersions('mkt')">⏱ Versions</button>
+      <button class="btn-save-version" onclick="saveVersion('mkt')">↓ Save version</button>
+    </div>
+  </div>
+  <div id="mkt_versionsDrawer" style="display:none;"></div>
+  <p class="page-subtitle">Model inbound pipeline from marketing across the lead funnel — MQL to SQL to opportunity.</p>
+
+  <div class="section">
+    <div class="section-title">Funnel settings</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="field"><label>Monthly inbound leads target</label><input type="number" id="mkt_leads" value="500" step="10" oninput="mktRecalc()"></div>
+        <div class="field"><label>Lead → MQL conversion rate</label><div class="range-row"><input type="range" id="mkt_leadToMql" min="1" max="50" step="1" value="15" oninput="document.getElementById('mkt_leadToMqlVal').textContent=this.value+'%';mktRecalc()"><span class="range-val" id="mkt_leadToMqlVal">15%</span></div></div>
+        <div class="field"><label>MQL → SQL conversion rate</label><div class="range-row"><input type="range" id="mkt_mqlToSql" min="1" max="80" step="1" value="30" oninput="document.getElementById('mkt_mqlToSqlVal').textContent=this.value+'%';mktRecalc()"><span class="range-val" id="mkt_mqlToSqlVal">30%</span></div></div>
+        <div class="field"><label>SQL → opportunity conversion rate</label><div class="range-row"><input type="range" id="mkt_sqlToOpp" min="1" max="100" step="1" value="60" oninput="document.getElementById('mkt_sqlToOppVal').textContent=this.value+'%';mktRecalc()"><span class="range-val" id="mkt_sqlToOppVal">60%</span></div></div>
+        <div class="field"><label>Average opportunity value ($)</label><input type="number" id="mkt_oppValue" value="8000" step="500" oninput="mktRecalc()"></div>
+        <div class="field"><label>Pipeline target for AE coverage ($)</label><input type="number" id="mkt_pipelineTarget" value="500000" step="10000" oninput="mktRecalc()"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Seasonal distribution — monthly lead volume</div>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:12px;">Adjust monthly lead volume relative to the baseline target.</p>
+        <div id="mkt_seasonSliders"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Marketing budget</div>
+    <div class="card">
+      <div class="grid-3">
+        <div class="field"><label>Monthly marketing spend ($)</label><input type="number" id="mkt_spend" value="30000" step="1000" oninput="mktRecalc()"></div>
+        <div class="field"><label>Headcount cost (annual, $)</label><input type="number" id="mkt_headcount" value="200000" step="5000" oninput="mktRecalc()"></div>
+        <div class="field"><label>Other fixed costs (monthly, $)</label><input type="number" id="mkt_fixed" value="5000" step="500" oninput="mktRecalc()"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Output summary</div>
+    <div class="grid-5" id="mkt_summaryCards"></div>
+    <div class="card" style="margin-top:0">
+      <div class="inner-tabs">
+        <button class="inner-tab active" onclick="mktSwitchTab('funnel',this)">Lead funnel</button>
+        <button class="inner-tab" onclick="mktSwitchTab('pipeline',this)">Pipeline generated</button>
+        <button class="inner-tab" onclick="mktSwitchTab('table',this)">Monthly table</button>
+      </div>
+      <div id="mkt_paneFunnel"><div class="legend"><span><span class="legend-dot" style="background:#D85A30"></span>MQLs</span><span><span class="legend-dot" style="background:#BA7517"></span>SQLs</span><span><span class="legend-dot" style="background:#3B6D11"></span>Opportunities</span></div><div class="chart-wrap"><canvas id="mkt_funnelChart"></canvas></div></div>
+      <div id="mkt_panePipeline" style="display:none"><div class="legend"><span><span class="legend-dot" style="background:#3B6D11"></span>Marketing pipeline</span><span><span class="legend-dot" style="background:#eeece7;border:0.5px solid var(--border)"></span>Target</span></div><div class="chart-wrap"><canvas id="mkt_pipelineChart"></canvas></div></div>
+      <div id="mkt_paneTable" style="display:none" class="table-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ACTUALS PAGE
+══════════════════════════════════════════════ -->
+<div id="page-actuals" class="page">
+  <p class="page-title">Actuals</p>
+  <p class="page-subtitle">Enter weekly actuals every Monday. Data is saved automatically in your browser.</p>
+
+  <div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div>
+        <div class="section-title" style="margin-bottom:4px;">Add weekly entry</div>
+      </div>
+      <button class="btn-primary" onclick="actualsAddWeek()">+ Add this week</button>
+    </div>
+    <div id="actuals_newEntry" class="card" style="margin-bottom:16px;">
+      <div class="week-header">
+        <div>
+          <div class="week-label">Week of <input type="date" id="actuals_weekDate" style="width:160px;display:inline-block;margin-left:8px;" /></div>
+        </div>
+      </div>
+      <div class="actuals-grid">
+        <div>
+          <div class="actuals-section-label">BDR</div>
+          <div class="actuals-field"><label>Dials</label><input type="number" id="act_bdr_dials" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>Conversations</label><input type="number" id="act_bdr_convs" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>Meetings scheduled</label><input type="number" id="act_bdr_sched" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>Meetings held</label><input type="number" id="act_bdr_held" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>Pipeline generated ($)</label><input type="number" id="act_bdr_pipeline" value="" placeholder="0" min="0"></div>
+        </div>
+        <div>
+          <div class="actuals-section-label">AE</div>
+          <div class="actuals-field"><label>SQLs received</label><input type="number" id="act_ae_sqls" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>Demos run</label><input type="number" id="act_ae_demos" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>Proposals sent</label><input type="number" id="act_ae_proposals" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>Deals closed</label><input type="number" id="act_ae_closed" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>Bookings ($)</label><input type="number" id="act_ae_bookings" value="" placeholder="0" min="0"></div>
+        </div>
+        <div>
+          <div class="actuals-section-label">Marketing</div>
+          <div class="actuals-field"><label>Leads</label><input type="number" id="act_mkt_leads" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>MQLs</label><input type="number" id="act_mkt_mqls" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>SQLs</label><input type="number" id="act_mkt_sqls" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>Opportunities</label><input type="number" id="act_mkt_opps" value="" placeholder="0" min="0"></div>
+          <div class="actuals-field"><label>Pipeline ($)</label><input type="number" id="act_mkt_pipeline" value="" placeholder="0" min="0"></div>
+        </div>
+      </div>
+      <div style="margin-top:16px;text-align:right;">
+        <button class="btn-primary" onclick="actualsSaveEntry()">Save entry</button>
+      </div>
+    </div>
+
+    <div class="section-title">Saved entries</div>
+    <div id="actuals_entries"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     COMPANY PLAN PAGE
+══════════════════════════════════════════════ -->
+<div id="page-company" class="page">
+  <p class="page-title">Company Plan</p>
+  <p class="page-subtitle">Model vs. actuals across BDR, AE, and marketing — updated from your weekly entries.</p>
+
+  <div class="section">
+    <div class="section-title">Fiscal year summary</div>
+    <div class="grid-4" id="company_summaryCards" style="margin-bottom:20px;"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Plan vs. actuals</div>
+    <div class="card">
+      <div class="inner-tabs">
+        <button class="inner-tab active" onclick="companySwitchTab('bdr',this)">BDR</button>
+        <button class="inner-tab" onclick="companySwitchTab('ae',this)">AE</button>
+        <button class="inner-tab" onclick="companySwitchTab('mkt',this)">Marketing</button>
+        <button class="inner-tab" onclick="companySwitchTab('combined',this)">Combined</button>
+      </div>
+      <div id="company_paneBdr">
+        <div class="legend"><span><span class="legend-dot" style="background:#3B6D11"></span>Plan</span><span><span class="legend-dot" style="background:#185FA5"></span>Actuals</span></div>
+        <div class="chart-wrap"><canvas id="company_bdrChart"></canvas></div>
+      </div>
+      <div id="company_paneAe" style="display:none">
+        <div class="legend"><span><span class="legend-dot" style="background:#534AB7"></span>Plan</span><span><span class="legend-dot" style="background:#185FA5"></span>Actuals</span></div>
+        <div class="chart-wrap"><canvas id="company_aeChart"></canvas></div>
+      </div>
+      <div id="company_paneMkt" style="display:none">
+        <div class="legend"><span><span class="legend-dot" style="background:#D85A30"></span>Plan</span><span><span class="legend-dot" style="background:#185FA5"></span>Actuals</span></div>
+        <div class="chart-wrap"><canvas id="company_mktChart"></canvas></div>
+      </div>
+      <div id="company_paneCombined" style="display:none">
+        <div class="legend"><span><span class="legend-dot" style="background:#3B6D11"></span>BDR pipeline plan</span><span><span class="legend-dot" style="background:#534AB7"></span>AE bookings plan</span><span><span class="legend-dot" style="background:#D85A30"></span>Mkt pipeline plan</span></div>
+        <div class="chart-wrap"><canvas id="company_combinedChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Monthly detail</div>
+    <div class="card table-wrap" id="company_detailTable"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// GLOBALS
+// ══════════════════════════════════════════════════════
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const N_MONTHS = 12;
+const DEFAULT_SEASON_PCT = [9,8,9,8,7,7,8,8,9,10,9,8];
+const BDR_DEFAULT_RAMP = [25,50,75];
+const AE_DEFAULT_RAMP  = [15,35,55,75];
+
+Chart.unregister(ChartDataLabels);
+
+// Shared chart registry to avoid destroy errors
+const _charts = {};
+function destroyChart(id) { if(_charts[id]){_charts[id].destroy();delete _charts[id];} }
+function makeChart(id, cfg) { destroyChart(id); const c=new Chart(document.getElementById(id).getContext('2d'),cfg); _charts[id]=c; return c; }
+
+function fmtK(v){ return v>=1000000?(v/1000000).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'K':Math.round(v).toString(); }
+function fmtDollar(v){ return '$'+fmtK(v); }
+
+// Page switching
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='company') companyRecalc();
+}
+
+// ══════════════════════════════════════════════════════
+// SHARED HELPERS
+// ══════════════════════════════════════════════════════
+function getMonthLabel(startMonth, startYear, offset) {
+  return MONTHS[(startMonth+offset)%12]+" '"+String(startYear+Math.floor((startMonth+offset)/12)).slice(2);
+}
+function getCalIdx(startMonth, offset) { return (startMonth+offset)%12; }
+
+function dlCfg(threshold, formatter, color='#fff', size=10) {
+  return {
+    display: ctx => {
+      const v = ctx.dataset.data[ctx.dataIndex];
+      return typeof v === 'number' ? Math.abs(v) >= threshold : false;
+    },
+    color, font:{size,weight:'600'},
+    formatter, textAlign:'center', anchor:'center', align:'center', clamp:true
+  };
+}
+
+function buildRampSliders(containerId, defaultPcts, prefix, recalcFn) {
+  const n = parseInt(document.getElementById(prefix+'rampMonths').value)||defaultPcts.length;
+  const container = document.getElementById(containerId);
+  const existing = [];
+  container.querySelectorAll('input[type=range]').forEach(el=>existing.push(parseFloat(el.value)));
+  container.innerHTML='';
+  for(let i=0;i<n;i++){
+    const def=existing[i]!==undefined?existing[i]:(defaultPcts[i]!==undefined?defaultPcts[i]:Math.round(((i+1)/n)*80));
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:6px;';
+    row.innerHTML=`<span style="font-size:11px;font-weight:600;color:var(--text2);min-width:22px;">M${i+1}</span>
+      <input type="range" id="${prefix}rampPct_${i}" min="0" max="100" step="5" value="${def}" style="flex:1;accent-color:var(--amber);" oninput="document.getElementById('${prefix}rpv_${i}').textContent=this.value+'%';${recalcFn}()">
+      <span id="${prefix}rpv_${i}" style="font-size:12px;font-weight:600;min-width:36px;text-align:right;color:var(--amber);">${def}%</span>`;
+    container.appendChild(row);
+  }
+}
+function getRampPct(prefix, monthsIn) {
+  const el=document.getElementById(prefix+'rampPct_'+monthsIn);
+  return el?parseFloat(el.value)/100:0.4;
+}
+
+function monthOptionsList(startMonth, startYear, includeNone) {
+  let h=includeNone?'<option value="">None</option>':'';
+  for(let i=0;i<N_MONTHS;i++) h+=`<option value="${i}">${getMonthLabel(startMonth,startYear,i)}</option>`;
+  return h;
+}
+
+function addRepRow(containerId, repIds, counter, prefix, startMonth, startYear, recalcFn, updateHighlightFn, name, month, isHire, showTier) {
+  const id=counter++;
+  repIds.push(id);
+  const row=document.createElement('div');
+  row.className='rep-row';
+  const opts=monthOptionsList(startMonth,startYear,true);
+  const tierSel=showTier?`<div><label>Tier</label><select id="${prefix}tier_${id}" onchange="bdrUpdateTierBadge(${id},this.value,'${isHire?'hire':'legacy'}');${recalcFn}()"><option value="1">Tier 1</option><option value="2">Tier 2</option><option value="3">Tier 3</option></select></div>`:'';
+  if(isHire){
+    const hireOpts=monthOptionsList(startMonth,startYear,false);
+    const cols=showTier?'1.2fr 0.8fr 0.7fr 0.7fr 0.7fr 0.7fr auto':'1.4fr 1fr 1fr 1fr 1fr auto';
+    row.style.gridTemplateColumns=cols;
+    row.id=prefix+'hire_'+id;
+    row.innerHTML=`
+      <div><label>Name</label><input type="text" value="${name||'New Hire '+repIds.length}" oninput="${recalcFn}()"></div>
+      <div><label>Hire month</label><select class="${prefix}msel" data-type="hire" id="${prefix}hmonth_${id}" onchange="${recalcFn}()">${hireOpts}</select></div>
+      <div><label>Attainment</label><input type="number" placeholder="Default" id="${prefix}hatt_${id}" min="0" max="200" oninput="${recalcFn}()"></div>
+      ${tierSel}
+      <div><label>Attrition</label><select class="${prefix}msel" data-type="legacy" id="${prefix}hattr_${id}" onchange="${updateHighlightFn}('hire',${id});${recalcFn}()">${opts}</select></div>
+      <div><label>Promotion</label><select class="${prefix}msel" data-type="legacy" id="${prefix}hpromo_${id}" onchange="${updateHighlightFn}('hire',${id});${recalcFn}()">${opts}</select></div>
+      <button class="btn-remove" onclick="${prefix}removeHire(${id})">×</button>`;
+    if(month!==undefined) document.getElementById(prefix+'hmonth_'+id).value=month;
+  } else {
+    const cols=showTier?'1.2fr 0.7fr 0.7fr 0.7fr 0.7fr auto':'1.4fr 1fr 1fr 1fr auto';
+    row.style.gridTemplateColumns=cols;
+    row.id=prefix+'legacy_'+id;
+    row.innerHTML=`
+      <div><label>Name</label><input type="text" value="${name||'Rep '+repIds.length}" oninput="${recalcFn}()"></div>
+      <div><label>Attainment</label><input type="number" placeholder="Default" id="${prefix}latt_${id}" min="0" max="200" oninput="${recalcFn}()"></div>
+      ${tierSel}
+      <div><label>Attrition</label><select class="${prefix}msel" data-type="legacy" id="${prefix}lattr_${id}" onchange="${updateHighlightFn}('legacy',${id});${recalcFn}()">${opts}</select></div>
+      <div><label>Promotion</label><select class="${prefix}msel" data-type="legacy" id="${prefix}lpromo_${id}" onchange="${updateHighlightFn}('legacy',${id});${recalcFn}()">${opts}</select></div>
+      <button class="btn-remove" onclick="${prefix}removeLegacy(${id})">×</button>`;
+  }
+  document.getElementById(containerId).appendChild(row);
+  if(showTier) bdrUpdateTierBadge(id,'1',isHire?'hire':'legacy');
+  return {id, counter};
+}
+
+function calcRepData(legacyIds, hireIds, prefix, rampMonths, attainment, monthlyQuotaFn) {
+  const data=[];
+  for(let m=0;m<N_MONTHS;m++){
+    const mq=monthlyQuotaFn(m);
+    let fullCount=0,rampCount=0,attrCount=0,promoCount=0,outputFull=0,outputRamp=0;
+    legacyIds.forEach(id=>{
+      const attrEl=document.getElementById(prefix+'lattr_'+id);
+      const promoEl=document.getElementById(prefix+'lpromo_'+id);
+      const attEl=document.getElementById(prefix+'latt_'+id);
+      if(!attrEl) return;
+      const attrM=attrEl.value!==''?parseInt(attrEl.value):null;
+      const promoM=promoEl&&promoEl.value!==''?parseInt(promoEl.value):null;
+      const exitM=attrM!==null&&promoM!==null?Math.min(attrM,promoM):attrM!==null?attrM:promoM;
+      const isPromo=promoM!==null&&(attrM===null||promoM<=attrM);
+      const repAtt=attEl&&attEl.value!==''?parseFloat(attEl.value)/100:attainment;
+      if(exitM!==null&&m>=exitM){if(m===exitM){isPromo?promoCount++:attrCount++;} return;}
+      fullCount++; outputFull+=mq*repAtt;
+    });
+    hireIds.forEach(id=>{
+      const monthEl=document.getElementById(prefix+'hmonth_'+id);
+      const attEl=document.getElementById(prefix+'hatt_'+id);
+      const attrEl=document.getElementById(prefix+'hattr_'+id);
+      const promoEl=document.getElementById(prefix+'hpromo_'+id);
+      if(!monthEl) return;
+      const hireM=parseInt(monthEl.value);
+      const attrM=attrEl&&attrEl.value!==''?parseInt(attrEl.value):null;
+      const promoM=promoEl&&promoEl.value!==''?parseInt(promoEl.value):null;
+      const exitM=attrM!==null&&promoM!==null?Math.min(attrM,promoM):attrM!==null?attrM:promoM;
+      const isPromo=promoM!==null&&(attrM===null||promoM<=attrM);
+      const repAtt=attEl&&attEl.value!==''?parseFloat(attEl.value)/100:attainment;
+      if(exitM!==null&&m>=exitM){if(m===exitM){isPromo?promoCount++:attrCount++;} return;}
+      const mi=m-hireM;
+      if(mi<0) return;
+      if(mi<rampMonths){rampCount++;outputRamp+=mq*repAtt*getRampPct(prefix,mi);}
+      else{fullCount++;outputFull+=mq*repAtt;}
+    });
+    data.push({m,fullCount,rampCount,attrCount,promoCount,outputFull,outputRamp,total:outputFull+outputRamp});
+  }
+  return data;
+}
+
+function updateRowHighlight(prefix, type, id) {
+  const p=type==='legacy'?'l':'h';
+  const row=document.getElementById(prefix+(type==='legacy'?'legacy':'hire')+'_'+id);
+  if(!row) return;
+  const attrEl=document.getElementById(prefix+p+'attr_'+id);
+  const promoEl=document.getElementById(prefix+p+'promo_'+id);
+  row.classList.remove('highlight-attrition','highlight-promoted');
+  if(attrEl&&attrEl.value!=='') row.classList.add('highlight-attrition');
+  else if(promoEl&&promoEl.value!=='') row.classList.add('highlight-promoted');
+}
+
+// ══════════════════════════════════════════════════════
+// BDR TAB
+// ══════════════════════════════════════════════════════
+let bdrLegacyIds=[], bdrHireIds=[], bdrRepCtr=0, bdrHireCtr=0;
+
+function bdrGetSM(){return parseInt(document.getElementById('bdr_startMonth').value);}
+function bdrGetSY(){return parseInt(document.getElementById('bdr_startYear').value)||2025;}
+function bdrLabel(o){return getMonthLabel(bdrGetSM(),bdrGetSY(),o);}
+function bdrCalIdx(o){return getCalIdx(bdrGetSM(),o);}
+
+function bdrGetMonthlyTarget(o){
+  const q=parseFloat(document.getElementById('bdr_t2_quota').value)||120;
+  const a=parseFloat(document.getElementById('bdr_attainment').value)/100;
+  const calIdx=bdrCalIdx(o);
+  const el=document.getElementById('bdr_spct_'+calIdx);
+  const pct=el?parseFloat(el.value)||0:DEFAULT_SEASON_PCT[calIdx];
+  return q*a*pct/100;
+}
+
+function bdrResetSeason() {
+  DEFAULT_SEASON_PCT.forEach((pct, cal) => {
+    const el = document.getElementById('bdr_spct_'+cal);
+    if(el) { el.value = pct; document.getElementById('bdr_spv_'+cal).textContent = pct+'%'; }
+  });
+  bdrUpdateSeason();
+  bdrRecalc();
+}
+
+function bdrBuildSeasonRows(){
+  const existing={};
+  document.querySelectorAll('.bdr_spct').forEach(el=>{ existing[el.dataset.cal]=el.value; });
+  const tbody=document.getElementById('bdr_seasonRows'); tbody.innerHTML='';
+  const q=parseFloat(document.getElementById('bdr_t2_quota').value)||120;
+  const a=parseFloat(document.getElementById('bdr_attainment').value)/100;
+  for(let cal=0;cal<12;cal++){
+    const def=existing[cal]!==undefined?parseFloat(existing[cal]):DEFAULT_SEASON_PCT[cal];
+    const t1q=parseFloat(document.getElementById('bdr_t1_quota').value)||100;
+    const t2q=parseFloat(document.getElementById('bdr_t2_quota').value)||120;
+    const t3q=parseFloat(document.getElementById('bdr_t3_quota').value)||100;
+    const t1Target=(t1q*a*def/100).toFixed(1);
+    const t2Target=(t2q*a*def/100).toFixed(1);
+    const t3Target=(t3q*a*def/100).toFixed(1);
+    const tr=document.createElement('tr');
+
+    const tdMonth=document.createElement('td');
+    tdMonth.textContent=MONTHS[cal];
+
+    const tdInput=document.createElement('td');
+    const wrap=document.createElement('div');
+    wrap.style.cssText='display:flex;align-items:center;gap:8px;';
+
+    const numInput=document.createElement('input');
+    numInput.type='number'; numInput.className='bdr_spct'; numInput.dataset.cal=cal;
+    numInput.id='bdr_spct_'+cal; numInput.value=def; numInput.min=0; numInput.max=30; numInput.step=0.5;
+    numInput.style.cssText='width:56px;padding:5px 8px;font-size:12px;';
+    numInput.addEventListener('input',function(){
+      const spv=document.getElementById('bdr_spv_'+cal); if(spv) spv.textContent=this.value+'%';
+      const rng=document.getElementById('bdr_srange_'+cal); if(rng) rng.value=this.value;
+      bdrUpdateSeason(); bdrRecalc();
+    });
+
+    const pctLabel=document.createElement('span');
+    pctLabel.id='bdr_spv_'+cal;
+    pctLabel.style.cssText='font-size:12px;font-weight:600;color:var(--blue);min-width:36px;';
+    pctLabel.textContent=def+'%';
+
+    const rangeInput=document.createElement('input');
+    rangeInput.type='range'; rangeInput.id='bdr_srange_'+cal;
+    rangeInput.min=0; rangeInput.max=20; rangeInput.step=0.5; rangeInput.value=def;
+    rangeInput.style.cssText='flex:1;accent-color:var(--blue);';
+    rangeInput.addEventListener('input',function(){
+      const ni=document.getElementById('bdr_spct_'+cal); if(ni) ni.value=this.value;
+      const spv=document.getElementById('bdr_spv_'+cal); if(spv) spv.textContent=this.value+'%';
+      bdrUpdateSeason(); bdrRecalc();
+    });
+
+    wrap.appendChild(numInput); wrap.appendChild(pctLabel); wrap.appendChild(rangeInput);
+    tdInput.appendChild(wrap);
+
+    const tdT1=document.createElement('td');
+    tdT1.id='bdr_st1_'+cal;
+    tdT1.style.cssText='font-weight:500;color:var(--text2);text-align:right;font-size:12px;';
+    tdT1.textContent=t1Target;
+
+    const tdTarget=document.createElement('td');
+    tdTarget.id='bdr_smtgt_'+cal;
+    tdTarget.style.cssText='font-weight:600;color:var(--text);text-align:right;';
+    tdTarget.textContent=t2Target;
+
+    const tdT3=document.createElement('td');
+    tdT3.id='bdr_st3_'+cal;
+    tdT3.style.cssText='font-weight:500;color:var(--text2);text-align:right;font-size:12px;';
+    tdT3.textContent=t3Target;
+
+    tr.appendChild(tdMonth); tr.appendChild(tdInput); tr.appendChild(tdT1); tr.appendChild(tdTarget); tr.appendChild(tdT3);
+    tbody.appendChild(tr);
+  }
+  bdrUpdateSeason();
+}
+
+function bdrUpdateSeason(){
+  const t1q=parseFloat(document.getElementById('bdr_t1_quota').value)||100;
+  const t2q=parseFloat(document.getElementById('bdr_t2_quota').value)||120;
+  const t3q=parseFloat(document.getElementById('bdr_t3_quota').value)||100;
+  const a=parseFloat(document.getElementById('bdr_attainment').value)/100;
+  let tot=0;
+  for(let cal=0;cal<12;cal++){
+    const el=document.getElementById('bdr_spct_'+cal);
+    const v=el?parseFloat(el.value)||0:DEFAULT_SEASON_PCT[cal];
+    const slider=document.getElementById('bdr_srange_'+cal);
+    if(slider&&parseFloat(slider.value)!==v) slider.value=v;
+    tot+=v;
+    const t1=document.getElementById('bdr_st1_'+cal); if(t1) t1.textContent=(t1q*a*v/100).toFixed(1);
+    const t2=document.getElementById('bdr_smtgt_'+cal); if(t2) t2.textContent=(t2q*a*v/100).toFixed(1);
+    const t3=document.getElementById('bdr_st3_'+cal); if(t3) t3.textContent=(t3q*a*v/100).toFixed(1);
+  }
+  const el=document.getElementById('bdr_pctTotal');
+  if(el){
+    el.textContent=tot.toFixed(1)+'%';
+    el.className=Math.abs(tot-100)<0.1?'ok':'warn';
+  }
+}
+
+function bdrRecalcActivity(){
+  const q=parseFloat(document.getElementById('bdr_t2_quota').value)||120;
+  const a=parseFloat(document.getElementById('bdr_attainment').value)/100;
+  const ns=parseFloat(document.getElementById('bdr_noshow').value)/100;
+  const d2c=parseFloat(document.getElementById('bdr_dialToConv').value)/100;
+  const c2s=parseFloat(document.getElementById('bdr_convToSched').value)/100;
+  const wpm=parseFloat(document.getElementById('bdr_weeksPerMonth').value)||4.3;
+  const held=(q*a)/12/wpm;
+  const sched=held/(1-ns);
+  const convs=sched/c2s;
+  const dials=convs/d2c;
+  const stages=[
+    {label:'Dials',val:dials,color:'#534AB7',bg:'#EEEDFE'},
+    {label:'Conversations',val:convs,color:'#185FA5',bg:'#E6F1FB'},
+    {label:'Scheduled',val:sched,color:'#BA7517',bg:'#FAEEDA'},
+    {label:'Meetings held',val:held,color:'#3B6D11',bg:'#EAF3DE'}
+  ];
+  const container = document.getElementById('bdr_activityTargets');
+  if(!container) return;
+  container.innerHTML = stages.map(s=>`
+    <div style="display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:0.5px solid var(--border);">
+      <span style="font-size:12px;color:var(--text2);">${s.label}</span>
+      <span style="font-size:20px;font-weight:700;color:${s.color};">${s.val.toFixed(1)}<span style="font-size:11px;font-weight:500;color:var(--text3);margin-left:3px;">/wk</span></span>
+    </div>`).join('');
+}
+
+function bdrUpdateFunnelPreview(){
+  const q=parseFloat(document.getElementById('bdr_t2_quota').value)||120;
+  const a=parseFloat(document.getElementById('bdr_attainment').value)/100;
+  const ns=parseFloat(document.getElementById('bdr_noshow').value)/100;
+  const m2d=parseFloat(document.getElementById('bdr_meetToDemo').value)/100;
+  const wr=parseFloat(document.getElementById('bdr_winRate').value)/100;
+  const held=q*a; const sched=held/(1-ns); const deals=held*m2d; const won=deals*wr;
+  const stages=[{l:'Scheduled',v:sched,c:'#9FE1CB'},{l:'Held',v:held,c:'#1D9E75'},{l:'Deals',v:deals,c:'#185FA5'},{l:'Closed won',v:won,c:'#3B6D11'}];
+  const convs=[`${Math.round((1-ns)*100)}% hold`,`${Math.round(m2d*100)}% → deal`,`${Math.round(wr*100)}% win`];
+  let h=''; stages.forEach((s,i)=>{
+    const pct=Math.max(8,Math.round(s.v/sched*100));
+    h+=`<div class="funnel-stage"><span class="funnel-label">${s.l}</span><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:${pct}%;background:${s.c};"><span>${Math.round(s.v)}</span></div></div></div>`;
+    if(i<3) h+=`<div class="funnel-arrow">${convs[i]}</div>`;
+  });
+  document.getElementById('bdr_funnelPreview').innerHTML=h;
+}
+
+function bdrBuildRampSliders(){buildRampSliders('bdr_rampSliders',BDR_DEFAULT_RAMP,'bdr_','bdrRecalc');}
+
+function bdrUpdateTierBadge(id, tier, type) {
+  const prefix = type==='hire' ? 'bdr_hire_' : 'bdr_legacy_';
+  const row = document.getElementById(prefix+id);
+  if(!row) return;
+  // Apply left-border tier color without overriding attrition/promotion highlight
+  const colors = {'1':'#185FA5','2':'#3B6D11','3':'#534AB7'};
+  row.style.borderLeft = '3px solid '+( colors[tier]||colors['1']);
+  // Color the tier select itself
+  const sel = document.getElementById('bdr_tier_'+id);
+  if(sel) { sel.style.fontWeight='700'; sel.style.color=colors[tier]; }
+}
+
+function bdrGetRepTier(id) {
+  const el = document.getElementById('bdr_tier_'+id);
+  return el ? parseInt(el.value) : 1;
+}
+
+function bdrAddLegacyRep(name){
+  const sm=bdrGetSM(),sy=bdrGetSY();
+  const res=addRepRow('bdr_legacyReps',bdrLegacyIds,bdrRepCtr,'bdr_',sm,sy,'bdrRecalc','bdrUpdateRowHL',name,undefined,false,true);
+  bdrRepCtr=res.counter; bdrRecalc();
+}
+function bdrRemoveLegacy(id){document.getElementById('bdr_legacy_'+id)?.remove();bdrLegacyIds=bdrLegacyIds.filter(x=>x!==id);bdrRecalc();}
+function bdrAddNewHire(name,month){
+  const sm=bdrGetSM(),sy=bdrGetSY();
+  const res=addRepRow('bdr_newHires',bdrHireIds,bdrHireCtr,'bdr_',sm,sy,'bdrRecalc','bdrUpdateRowHL',name,month,true,true);
+  bdrHireCtr=res.counter; bdrRecalc();
+}
+function bdrRemoveHire(id){document.getElementById('bdr_hire_'+id)?.remove();bdrHireIds=bdrHireIds.filter(x=>x!==id);bdrRecalc();}
+function bdrUpdateRowHL(type,id){updateRowHighlight('bdr_',type,id);}
+function bdrRebuild(){bdrBuildSeasonRows();bdrRecalc();}
+
+function bdrSwitchTab(tab,el){
+  ['meetings','pipeline','bookings','capacity','cost','table'].forEach(t=>{
+    const p=document.getElementById('bdr_pane'+t.charAt(0).toUpperCase()+t.slice(1));
+    if(p) p.style.display=t===tab?'':'none';
+  });
+  document.querySelectorAll('#page-bdr .inner-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Store BDR plan data for Company Plan tab
+let bdrPlanData = [];
+
+function bdrRecalc(){
+  const a=parseFloat(document.getElementById('bdr_attainment').value)/100;
+  const rm=parseInt(document.getElementById('bdr_rampMonths').value)||3;
+  const ns=parseFloat(document.getElementById('bdr_noshow').value)/100;
+  const m2d=parseFloat(document.getElementById('bdr_meetToDemo').value)/100;
+  const wr=parseFloat(document.getElementById('bdr_winRate').value)/100;
+  const dv=parseFloat(document.getElementById('bdr_dealValue').value)||8000;
+  const mb=parseFloat(document.getElementById('bdr_mgrBase').value)||90000;
+  const mo=parseFloat(document.getElementById('bdr_mgrOTC').value)||30000;
+  const mqp=parseFloat(document.getElementById('bdr_mgrQuotaPct').value)/100||0.85;
+
+  // Tier configs
+  const tiers = {
+    1: { quota: parseFloat(document.getElementById('bdr_t1_quota').value)||100, base: parseFloat(document.getElementById('bdr_t1_base').value)||50000, otc: parseFloat(document.getElementById('bdr_t1_otc').value)||15000, bkgQuota:0, bkgOtc:0 },
+    2: { quota: parseFloat(document.getElementById('bdr_t2_quota').value)||120, base: parseFloat(document.getElementById('bdr_t2_base').value)||55000, otc: parseFloat(document.getElementById('bdr_t2_otc').value)||20000, bkgQuota:0, bkgOtc:0 },
+    3: { quota: parseFloat(document.getElementById('bdr_t3_quota').value)||100, base: parseFloat(document.getElementById('bdr_t3_base').value)||65000, otc: parseFloat(document.getElementById('bdr_t3_otc').value)||15000, bkgQuota: parseFloat(document.getElementById('bdr_t3_bkgQuota').value)||120000, bkgOtc: parseFloat(document.getElementById('bdr_t3_bkgOtc').value)||25000 }
+  };
+
+  // Tier OTE previews
+  [1,2,3].forEach(t=>{
+    const cfg=tiers[t]; const meetsComm=cfg.otc*a; const bkgComm=t===3?cfg.bkgOtc*a:0;
+    const ote=cfg.base+meetsComm+bkgComm;
+    let html=`<div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--text2)">Base</span><span style="font-weight:600">$${cfg.base.toLocaleString()}</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--text2)">Meetings OTC</span><span style="font-weight:600">$${Math.round(meetsComm).toLocaleString()}</span></div>`;
+    if(t===3) html+=`<div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--text2)">Bookings OTC</span><span style="font-weight:600">$${Math.round(bkgComm).toLocaleString()}</span></div>`;
+    html+=`<div style="display:flex;justify-content:space-between;padding-top:5px;border-top:0.5px solid var(--border);"><span style="font-weight:600;color:var(--text2)">OTE</span><span style="font-weight:700;color:var(--blue)">$${Math.round(ote).toLocaleString()}</span></div>`;
+    document.getElementById('bdr_t'+t+'_preview').innerHTML=html;
+  });
+  // Manager preview
+  const mc=mo*(a/mqp);
+  document.getElementById('bdr_mgr_preview').innerHTML=`
+    <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--text2)">Base</span><span style="font-weight:600">$${mb.toLocaleString()}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--text2)">Commission</span><span style="font-weight:600">$${Math.round(Math.min(mc,mo*1.5)).toLocaleString()}</span></div>
+    <div style="display:flex;justify-content:space-between;padding-top:5px;border-top:0.5px solid var(--border);"><span style="font-weight:600;color:var(--text2)">OTE</span><span style="font-weight:700;color:var(--blue)">$${Math.round(mb+Math.min(mc,mo*1.5)).toLocaleString()}</span></div>`;
+
+  // Use T2 quota as the "baseline" for seasonal distribution (avg tier)
+  const baseQ = tiers[2].quota;
+  bdrUpdateSeason(); bdrUpdateFunnelPreview(); bdrRecalcActivity();
+
+  // Custom rep-level data loop (overrides calcRepData to use per-rep tier quota)
+  const data=[];
+  for(let m=0;m<N_MONTHS;m++){
+    const seasonFrac = (() => { const calIdx=bdrCalIdx(m); const el=document.getElementById('bdr_spct_'+calIdx); return el?(parseFloat(el.value)||0)/100:DEFAULT_SEASON_PCT[calIdx]/100; })();
+    let fullCount=0,rampCount=0,attrCount=0,promoCount=0,outputFull=0,outputRamp=0;
+    let costBase=0,costComm=0,costBkg=0;
+    const tierCounts={1:0,2:0,3:0};
+
+    const processRep=(id,isHire)=>{
+      const pref='bdr_', attrKey=isHire?'hattr':'lattr', promoKey=isHire?'hpromo':'lpromo', attKey=isHire?'hatt':'latt';
+      const attrEl=document.getElementById(pref+attrKey+'_'+id);
+      const promoEl=document.getElementById(pref+promoKey+'_'+id);
+      const attEl=document.getElementById(pref+attKey+'_'+id);
+      if(!attrEl) return;
+      const attrM=attrEl.value!==''?parseInt(attrEl.value):null;
+      const promoM=promoEl&&promoEl.value!==''?parseInt(promoEl.value):null;
+      const exitM=attrM!==null&&promoM!==null?Math.min(attrM,promoM):attrM!==null?attrM:promoM;
+      const isPromo=promoM!==null&&(attrM===null||promoM<=attrM);
+      const repAtt=attEl&&attEl.value!==''?parseFloat(attEl.value)/100:a;
+      const tier=bdrGetRepTier(id);
+      const cfg=tiers[tier];
+      if(exitM!==null&&m>=exitM){if(m===exitM){isPromo?promoCount++:attrCount++;} return;}
+
+      let monthsIn=0;
+      if(isHire){
+        const monthEl=document.getElementById('bdr_hmonth_'+id);
+        if(!monthEl) return;
+        monthsIn=m-parseInt(monthEl.value);
+        if(monthsIn<0) return;
+      }
+      const monthlyQ=cfg.quota*seasonFrac;
+      const output=monthlyQ*repAtt;
+
+      if(!isHire||monthsIn>=rm){
+        fullCount++; outputFull+=output;
+        costBase+=cfg.base/12;
+        costComm+=cfg.quota>0?(output/cfg.quota)*cfg.otc:0;
+        if(tier===3&&cfg.bkgQuota>0) costBkg+=(output*m2d*wr*dv/cfg.bkgQuota)*cfg.bkgOtc;
+        tierCounts[tier]++;
+      } else {
+        const rp=getRampPct('bdr_',monthsIn);
+        rampCount++; outputRamp+=output*rp;
+        costBase+=cfg.base/12;
+        costComm+=cfg.quota>0?((output*rp)/cfg.quota)*cfg.otc:0;
+        tierCounts[tier]++;
+      }
+    };
+
+    bdrLegacyIds.forEach(id=>processRep(id,false));
+    bdrHireIds.forEach(id=>processRep(id,true));
+
+    const totalMeets=outputFull+outputRamp;
+    const ar=fullCount+rampCount;
+    const teamQ=baseQ*ar; const maq=teamQ*mqp;
+    const mgrBase=mb/12; const mgrComm=maq>0?(totalMeets/maq)*mo:0;
+    const costTotal=costBase+costComm+costBkg+mgrBase+mgrComm;
+
+    const held=totalMeets; const scheduled=held/(1-ns);
+    const deals=held*m2d; const won=deals*wr; const pipeline=deals*dv; const revenue=won*dv;
+    const pipelineFull=outputFull*m2d*dv; const pipelineRamp=outputRamp*m2d*dv;
+    const revFull=outputFull*m2d*wr*dv; const revRamp=outputRamp*m2d*wr*dv;
+
+    data.push({m,fullCount,rampCount,attrCount,promoCount,outputFull,outputRamp,held,scheduled,deals,won,pipeline,revenue,pipelineFull,pipelineRamp,revFull,revRamp,costBase,costComm,costBkg,mgrBase,mgrComm,costTotal,tierCounts});
+  }
+  bdrPlanData=data;
+
+  const tH=data.reduce((s,d)=>s+d.held,0),tD=data.reduce((s,d)=>s+d.deals,0),
+        tP=data.reduce((s,d)=>s+d.pipeline,0),tW=data.reduce((s,d)=>s+d.won,0),
+        tR=data.reduce((s,d)=>s+d.revenue,0),tC=data.reduce((s,d)=>s+d.costTotal,0),
+        mxR=Math.max(...data.map(d=>d.fullCount+d.rampCount),0);
+
+  document.getElementById('bdr_summaryCards').innerHTML=`
+    <div class="metric-card green"><div class="metric-label">Meetings held (12mo)</div><div class="metric-value">${Math.round(tH).toLocaleString()}</div><div class="metric-sub">${Math.round(tH/(1-ns)).toLocaleString()} scheduled</div></div>
+    <div class="metric-card blue"><div class="metric-label">Deals (12mo)</div><div class="metric-value">${Math.round(tD).toLocaleString()}</div><div class="metric-sub">${Math.round(m2d*100)}% of held</div></div>
+    <div class="metric-card teal"><div class="metric-label">Pipeline generated</div><div class="metric-value">${fmtDollar(tP)}</div><div class="metric-sub">deals × $${dv.toLocaleString()}</div></div>
+    <div class="metric-card amber"><div class="metric-label">Closed won (12mo)</div><div class="metric-value">${Math.round(tW).toLocaleString()}</div><div class="metric-sub">${Math.round(wr*100)}% of deals</div></div>
+    <div class="metric-card purple"><div class="metric-label">Revenue (12mo)</div><div class="metric-value">${fmtDollar(tR)}</div><div class="metric-sub">@ $${dv.toLocaleString()} ACV</div></div>`;
+
+  const cpc=tC>0&&tH>0?tC/tH:0, roi=tC>0?tR/tC:0;
+  const tRepC=data.reduce((s,d)=>s+d.costBase+d.costComm+d.costBkg,0), tMgrC=data.reduce((s,d)=>s+d.mgrBase+d.mgrComm,0);
+  document.getElementById('bdr_costCards').innerHTML=`
+    <div class="metric-card gray"><div class="metric-label">Rep team cost</div><div class="metric-value">${fmtDollar(tRepC)}</div></div>
+    <div class="metric-card gray"><div class="metric-label">Manager cost</div><div class="metric-value">${fmtDollar(tMgrC)}</div></div>
+    <div class="metric-card gray"><div class="metric-label">Total cost</div><div class="metric-value">${fmtDollar(tC)}</div></div>
+    <div class="metric-card gray"><div class="metric-label">Cost / meeting</div><div class="metric-value">$${Math.round(cpc).toLocaleString()}</div></div>
+    <div class="metric-card gray"><div class="metric-label">Rev / cost</div><div class="metric-value">${roi.toFixed(1)}×</div></div>`;
+
+  const labels=data.map((_,i)=>bdrLabel(i));
+  const mmax=Math.max(...data.map(d=>d.held),1);
+  const pmax=Math.max(...data.map(d=>d.pipeline),1);
+  const bmax=Math.max(...data.map(d=>d.revenue),1);
+  const cmax=Math.max(...data.map(d=>d.costTotal),1);
+  const capmax=Math.max(...data.map(d=>d.fullCount+d.rampCount+d.attrCount+d.promoCount),1);
+
+  makeChart('bdr_meetingsChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'Full',data:data.map(d=>parseFloat(d.outputFull.toFixed(1))),backgroundColor:'#3B6D11',stack:'p'},
+    {label:'Ramp',data:data.map(d=>parseFloat(d.outputRamp.toFixed(1))),backgroundColor:'#BA7517',stack:'p'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+parseFloat(c.raw).toFixed(1)+' meetings'}},datalabels:dlCfg(mmax*0.12,v=>parseFloat(v).toFixed(1),'#fff',11)},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  makeChart('bdr_pipelineChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'Full',data:data.map(d=>Math.round(d.pipelineFull)),backgroundColor:'#3B6D11',stack:'p',_pv:data.map(d=>Math.round(d.pipelineFull)),_cv:data.map(d=>(d.outputFull*m2d).toFixed(1))},
+    {label:'Ramp',data:data.map(d=>Math.round(d.pipelineRamp)),backgroundColor:'#BA7517',stack:'p',_pv:data.map(d=>Math.round(d.pipelineRamp)),_cv:data.map(d=>(d.outputRamp*m2d).toFixed(1))}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+Math.round(c.raw).toLocaleString()}},datalabels:{display:ctx=>ctx.dataset.data[ctx.dataIndex]>=pmax*0.12,color:'#fff',font:{size:10,weight:'600'},formatter:(v,ctx)=>{if(!v)return'';const p=ctx.dataset._pv[ctx.dataIndex];return ctx.dataset._cv[ctx.dataIndex]+'\n'+(p>=1000?'$'+(p/1000).toFixed(0)+'K':'$'+p);},textAlign:'center',anchor:'center',align:'center',clamp:true}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  makeChart('bdr_bookingsChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'Full',data:data.map(d=>Math.round(d.revFull)),backgroundColor:'#185FA5',stack:'b',_rv:data.map(d=>Math.round(d.revFull)),_cv:data.map(d=>(d.outputFull*m2d*wr).toFixed(1))},
+    {label:'Ramp',data:data.map(d=>Math.round(d.revRamp)),backgroundColor:'#9FE1CB',stack:'b',_rv:data.map(d=>Math.round(d.revRamp)),_cv:data.map(d=>(d.outputRamp*m2d*wr).toFixed(1))}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+Math.round(c.raw).toLocaleString()}},datalabels:{display:ctx=>ctx.dataset.data[ctx.dataIndex]>=bmax*0.12,color:'#fff',font:{size:10,weight:'600'},formatter:(v,ctx)=>{if(!v)return'';const r=ctx.dataset._rv[ctx.dataIndex];return ctx.dataset._cv[ctx.dataIndex]+'\n'+(r>=1000?'$'+(r/1000).toFixed(0)+'K':'$'+r);},textAlign:'center',anchor:'center',align:'center',clamp:true}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  makeChart('bdr_capacityChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'Full',data:data.map(d=>d.fullCount),backgroundColor:'#3B6D11',stack:'c'},
+    {label:'Ramp',data:data.map(d=>d.rampCount),backgroundColor:'#BA7517',stack:'c'},
+    {label:'Promoted',data:data.map(d=>d.promoCount),backgroundColor:'#9FE1CB',stack:'c'},
+    {label:'Attrition',data:data.map(d=>d.attrCount),backgroundColor:'#A32D2D',stack:'c'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:dlCfg(capmax*0.12,v=>v>0?v:'','#fff',11)},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{stepSize:1,font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  makeChart('bdr_costChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'Rep base',data:data.map(d=>Math.round(d.costBase)),backgroundColor:'#534AB7',stack:'c'},
+    {label:'Rep comm',data:data.map(d=>Math.round(d.costComm)),backgroundColor:'#AFA9EC',stack:'c'},
+    {label:'Mgr base',data:data.map(d=>Math.round(d.mgrBase)),backgroundColor:'#0F6E56',stack:'c'},
+    {label:'Mgr comm',data:data.map(d=>Math.round(d.mgrComm)),backgroundColor:'#9FE1CB',stack:'c'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.raw.toLocaleString()}},datalabels:{display:ctx=>ctx.dataset.data[ctx.dataIndex]>=cmax*0.10,color:'#fff',font:{size:10,weight:'600'},formatter:v=>{const n=Math.round(v);return n>=1000?'$'+(n/1000).toFixed(0)+'K':'$'+n;},textAlign:'center',anchor:'center',align:'center',clamp:true}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{callback:v=>'$'+Math.round(v/1000)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  // Monthly table
+  let html=`<table><thead><tr><th>Month</th><th>Full</th><th>Ramp</th><th>T1</th><th>T2</th><th>T3</th><th>Scheduled</th><th>Held</th><th>Deals</th><th>Pipeline</th><th>Won</th><th>Revenue</th><th>Rep base</th><th>Meets comm</th><th>T3 bkg comm</th><th>Mgr</th><th>Total cost</th></tr></thead><tbody>`;
+  data.forEach((d,i)=>{html+=`<tr${i%2===0?' class="alt"':''}><td>${bdrLabel(i)}</td><td>${d.fullCount}</td><td>${d.rampCount}</td><td>${d.tierCounts[1]}</td><td>${d.tierCounts[2]}</td><td>${d.tierCounts[3]}</td><td>${Math.round(d.scheduled)}</td><td>${d.held.toFixed(1)}</td><td>${d.deals.toFixed(1)}</td><td>${fmtDollar(d.pipeline)}</td><td>${d.won.toFixed(1)}</td><td>${fmtDollar(d.revenue)}</td><td>${fmtDollar(d.costBase)}</td><td>${fmtDollar(d.costComm)}</td><td>${fmtDollar(d.costBkg)}</td><td>${fmtDollar(d.mgrBase+d.mgrComm)}</td><td>${fmtDollar(d.costTotal)}</td></tr>`;});
+  const tSched=data.reduce((s,d)=>s+d.scheduled,0);
+  html+=`</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td></td><td></td><td>${Math.round(tSched)}</td><td>${tH.toFixed(1)}</td><td>${tD.toFixed(1)}</td><td>${fmtDollar(tP)}</td><td>${tW.toFixed(1)}</td><td>${fmtDollar(tR)}</td><td>${fmtDollar(data.reduce((s,d)=>s+d.costBase,0))}</td><td>${fmtDollar(data.reduce((s,d)=>s+d.costComm,0))}</td><td>${fmtDollar(data.reduce((s,d)=>s+d.costBkg,0))}</td><td>${fmtDollar(tMgrC)}</td><td>${fmtDollar(tC)}</td></tr></tfoot></table>`;
+  document.getElementById('bdr_paneTable').innerHTML=html;
+}
+
+// ══════════════════════════════════════════════════════
+// AE TAB
+// ══════════════════════════════════════════════════════
+let aeLegacyIds=[], aeHireIds=[], aeRepCtr=0, aeHireCtr=0;
+const AE_DEFAULT_SEASON = [9,8,9,8,7,7,8,8,9,10,9,8];
+
+function aeGetSM(){return parseInt(document.getElementById('ae_startMonth').value);}
+function aeGetSY(){return parseInt(document.getElementById('ae_startYear').value)||2025;}
+function aeLabel(o){return getMonthLabel(aeGetSM(),aeGetSY(),o);}
+
+function aeGetMonthlyTarget(o){
+  const q=parseFloat(document.getElementById('ae_pipelineQuota').value)||1200000;
+  const a=parseFloat(document.getElementById('ae_attainment').value)/100;
+  const calIdx=getCalIdx(aeGetSM(),o);
+  const el=document.getElementById('ae_spct_'+calIdx);
+  return el?(parseFloat(el.value)||0):(q*a*AE_DEFAULT_SEASON[calIdx]/100);
+}
+
+function aeBuildSeasonRows(){
+  const existing={};
+  document.querySelectorAll('.ae_spct').forEach(el=>{existing[el.dataset.cal]=el.value;});
+  const tbody=document.getElementById('ae_seasonRows'); tbody.innerHTML='';
+  const q=parseFloat(document.getElementById('ae_pipelineQuota').value)||1200000;
+  const a=parseFloat(document.getElementById('ae_attainment').value)/100;
+  for(let cal=0;cal<12;cal++){
+    const defT=existing[cal]!==undefined?parseFloat(existing[cal]):parseFloat((q*a*AE_DEFAULT_SEASON[cal]/100).toFixed(0));
+    const pct=q>0?(defT/(q*a)*100):0;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${MONTHS[cal]}</td>
+      <td><div style="display:flex;align-items:center;gap:8px;">
+        <input type="number" class="ae_spct" data-cal="${cal}" id="ae_spct_${cal}" value="${defT}" min="0" max="9999999" step="1000" style="width:100px;padding:5px 8px;font-size:12px;" oninput="aeRecalc()">
+        <div style="flex:1;height:22px;background:var(--bg2);border-radius:4px;overflow:hidden;"><div id="ae_sbar_${cal}" style="width:${Math.min(100,pct/15*100)}%;height:100%;background:var(--purple-bg);border-radius:4px;min-width:8px;transition:width 0.2s;"></div></div>
+      </div></td>
+      <td id="ae_smtgt_${cal}" style="color:var(--text3)">${pct.toFixed(1)}%</td>`;
+    tbody.appendChild(tr);
+  }
+  aeUpdateSeason();
+}
+
+function aeUpdateSeason(){
+  const q=parseFloat(document.getElementById('ae_pipelineQuota').value)||1200000;
+  const a=parseFloat(document.getElementById('ae_attainment').value)/100;
+  const eff=q*a; let tot=0;
+  for(let cal=0;cal<12;cal++){
+    const el=document.getElementById('ae_spct_'+cal);
+    const v=el?parseFloat(el.value)||0:(q*a*AE_DEFAULT_SEASON[cal]/100);
+    tot+=v;
+    const pct=eff>0?(v/eff*100):0;
+    const bar=document.getElementById('ae_sbar_'+cal); if(bar) bar.style.width=Math.min(100,pct/15*100)+'%';
+    const tgt=document.getElementById('ae_smtgt_'+cal); if(tgt) tgt.textContent=pct.toFixed(1)+'%';
+  }
+  const el=document.getElementById('ae_pctTotal');
+  if(el){el.textContent=fmtDollar(tot);el.className=Math.abs(tot-eff)<eff*0.01?'ok':'warn';}
+}
+
+function aeUpdateFunnelPreview(){
+  const q=parseFloat(document.getElementById('ae_pipelineQuota').value)||1200000;
+  const a=parseFloat(document.getElementById('ae_attainment').value)/100;
+  const asp=parseFloat(document.getElementById('ae_asp').value)||8000;
+  const s2d=parseFloat(document.getElementById('ae_sqlToDemo').value)/100;
+  const d2c=parseFloat(document.getElementById('ae_demoToClose').value)/100;
+  const wr=parseFloat(document.getElementById('ae_winRate').value)/100;
+  const pipe=q*a; const sqls=pipe/asp; const demos=sqls*s2d; const closed=demos*d2c; const bookings=closed*asp;
+  const stages=[{l:'SQLs needed',v:sqls.toFixed(0),c:'#AFA9EC'},{l:'Demos',v:demos.toFixed(1),c:'#534AB7'},{l:'Closed',v:closed.toFixed(1),c:'#3B6D11'}];
+  const convs=[`${Math.round(s2d*100)}% → demo`,`${Math.round(d2c*100)}% close`];
+  let h=''; stages.forEach((s,i)=>{
+    const pct=Math.max(8,Math.round(parseFloat(s.v)/sqls*100));
+    h+=`<div class="funnel-stage"><span class="funnel-label">${s.l}</span><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:${pct}%;background:${s.c};"><span>${s.v}</span></div></div></div>`;
+    if(i<2) h+=`<div class="funnel-arrow">${convs[i]}</div>`;
+  });
+  h+=`<div style="margin-top:8px;font-size:12px;color:var(--text2);">Bookings: <strong>${fmtDollar(bookings)}</strong> &nbsp;Win rate: <strong>${Math.round(wr*100)}%</strong></div>`;
+  document.getElementById('ae_funnelPreview').innerHTML=h;
+}
+
+function aeBuildRampSliders(){buildRampSliders('ae_rampSliders',AE_DEFAULT_RAMP,'ae_','aeRecalc');}
+
+function aeAddLegacyRep(name){
+  const sm=aeGetSM(),sy=aeGetSY();
+  const res=addRepRow('ae_legacyReps',aeLegacyIds,aeRepCtr,'ae_',sm,sy,'aeRecalc','aeUpdateRowHL',name,undefined,false);
+  aeRepCtr=res.counter; aeRecalc();
+}
+function aeRemoveLegacy(id){document.getElementById('ae_legacy_'+id)?.remove();aeLegacyIds=aeLegacyIds.filter(x=>x!==id);aeRecalc();}
+function aeAddNewHire(name,month){
+  const sm=aeGetSM(),sy=aeGetSY();
+  const res=addRepRow('ae_newHires',aeHireIds,aeHireCtr,'ae_',sm,sy,'aeRecalc','aeUpdateRowHL',name,month,true);
+  aeHireCtr=res.counter; aeRecalc();
+}
+function aeRemoveHire(id){document.getElementById('ae_hire_'+id)?.remove();aeHireIds=aeHireIds.filter(x=>x!==id);aeRecalc();}
+function aeUpdateRowHL(type,id){updateRowHighlight('ae_',type,id);}
+function aeRebuild(){aeBuildSeasonRows();aeRecalc();}
+
+function aeSwitchTab(tab,el){
+  ['pipeline','bookings','capacity','cost','table'].forEach(t=>{
+    const p=document.getElementById('ae_pane'+t.charAt(0).toUpperCase()+t.slice(1));
+    if(p) p.style.display=t===tab?'':'none';
+  });
+  document.querySelectorAll('#page-ae .inner-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+let aePlanData=[];
+
+function aeRecalc(){
+  const q=parseFloat(document.getElementById('ae_pipelineQuota').value)||1200000;
+  const a=parseFloat(document.getElementById('ae_attainment').value)/100;
+  const rm=parseInt(document.getElementById('ae_rampMonths').value)||4;
+  const asp=parseFloat(document.getElementById('ae_asp').value)||8000;
+  const s2d=parseFloat(document.getElementById('ae_sqlToDemo').value)/100;
+  const d2c=parseFloat(document.getElementById('ae_demoToClose').value)/100;
+  const wr=parseFloat(document.getElementById('ae_winRate').value)/100;
+  const base=parseFloat(document.getElementById('ae_baseSalary').value)||75000;
+  const otc=parseFloat(document.getElementById('ae_otcAmount').value)||75000;
+  const mb=parseFloat(document.getElementById('ae_mgrBase').value)||110000;
+  const mo=parseFloat(document.getElementById('ae_mgrOTC').value)||50000;
+  const mqp=parseFloat(document.getElementById('ae_mgrQuotaPct').value)/100||0.85;
+
+  aeUpdateSeason(); aeUpdateFunnelPreview();
+
+  const data=calcRepData(aeLegacyIds,aeHireIds,'ae_',rm,a,aeGetMonthlyTarget);
+  data.forEach(d=>{
+    d.pipeline=d.total; d.pipelineFull=d.outputFull; d.pipelineRamp=d.outputRamp;
+    d.sqls=d.pipeline/asp; d.demos=d.sqls*s2d; d.closed=d.demos*d2c;
+    d.bookings=d.closed*asp; d.bookingsFull=d.pipelineFull*s2d*d2c; d.bookingsRamp=d.pipelineRamp*s2d*d2c;
+    const ar=d.fullCount+d.rampCount;
+    d.costBase=ar*base/12; d.costComm=d.pipeline>0?(d.pipeline/q)*otc:0;
+    const taq=q*ar; const maq=taq*mqp;
+    d.mgrBase=mb/12; d.mgrComm=maq>0?(d.pipeline/maq)*mo:0;
+    d.costTotal=d.costBase+d.costComm+d.mgrBase+d.mgrComm;
+  });
+  aePlanData=data;
+
+  const tP=data.reduce((s,d)=>s+d.pipeline,0),tB=data.reduce((s,d)=>s+d.bookings,0),
+        tC=data.reduce((s,d)=>s+d.costTotal,0),mxR=Math.max(...data.map(d=>d.fullCount+d.rampCount),0);
+
+  document.getElementById('ae_summaryCards').innerHTML=`
+    <div class="metric-card purple"><div class="metric-label">Pipeline (12mo)</div><div class="metric-value">${fmtDollar(tP)}</div><div class="metric-sub">${Math.round(tP/asp)} SQLs needed</div></div>
+    <div class="metric-card blue"><div class="metric-label">Demos (12mo)</div><div class="metric-value">${Math.round(tP/asp*s2d).toLocaleString()}</div><div class="metric-sub">${Math.round(s2d*100)}% of SQLs</div></div>
+    <div class="metric-card green"><div class="metric-label">Bookings (12mo)</div><div class="metric-value">${fmtDollar(tB)}</div><div class="metric-sub">${Math.round(d2c*100)}% close rate</div></div>
+    <div class="metric-card amber"><div class="metric-label">Total AE cost</div><div class="metric-value">${fmtDollar(tC)}</div></div>
+    <div class="metric-card gray"><div class="metric-label">Cost / pipeline $</div><div class="metric-value">${tP>0?(tC/tP*100).toFixed(1)+'%':'—'}</div></div>`;
+
+  document.getElementById('ae_costCards').innerHTML=`
+    <div class="metric-card gray"><div class="metric-label">AE base</div><div class="metric-value">${fmtDollar(data.reduce((s,d)=>s+d.costBase,0))}</div></div>
+    <div class="metric-card gray"><div class="metric-label">AE commission</div><div class="metric-value">${fmtDollar(data.reduce((s,d)=>s+d.costComm,0))}</div></div>
+    <div class="metric-card gray"><div class="metric-label">Mgr cost</div><div class="metric-value">${fmtDollar(data.reduce((s,d)=>s+d.mgrBase+d.mgrComm,0))}</div></div>
+    <div class="metric-card gray"><div class="metric-label">Peak AEs</div><div class="metric-value">${mxR}</div></div>`;
+
+  const labels=data.map((_,i)=>aeLabel(i));
+  const pmax=Math.max(...data.map(d=>d.pipeline),1), bmax=Math.max(...data.map(d=>d.bookings),1), cmax=Math.max(...data.map(d=>d.costTotal),1), capmax=Math.max(...data.map(d=>d.fullCount+d.rampCount+d.attrCount+d.promoCount),1);
+
+  makeChart('ae_pipelineChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'Full',data:data.map(d=>Math.round(d.pipelineFull)),backgroundColor:'#534AB7',stack:'p'},
+    {label:'Ramp',data:data.map(d=>Math.round(d.pipelineRamp)),backgroundColor:'#AFA9EC',stack:'p'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+Math.round(c.raw).toLocaleString()}},datalabels:{display:ctx=>ctx.dataset.data[ctx.dataIndex]>=pmax*0.12,color:'#fff',font:{size:10,weight:'600'},formatter:v=>v>=1000?'$'+(v/1000).toFixed(0)+'K':'$'+v,textAlign:'center',anchor:'center',align:'center',clamp:true}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  makeChart('ae_bookingsChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'Full',data:data.map(d=>Math.round(d.bookingsFull)),backgroundColor:'#185FA5',stack:'b'},
+    {label:'Ramp',data:data.map(d=>Math.round(d.bookingsRamp)),backgroundColor:'#9FE1CB',stack:'b'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+Math.round(c.raw).toLocaleString()}},datalabels:{display:ctx=>ctx.dataset.data[ctx.dataIndex]>=bmax*0.12,color:'#fff',font:{size:10,weight:'600'},formatter:v=>v>=1000?'$'+(v/1000).toFixed(0)+'K':'$'+v,textAlign:'center',anchor:'center',align:'center',clamp:true}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  makeChart('ae_capacityChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'Full',data:data.map(d=>d.fullCount),backgroundColor:'#534AB7',stack:'c'},
+    {label:'Ramp',data:data.map(d=>d.rampCount),backgroundColor:'#AFA9EC',stack:'c'},
+    {label:'Promoted',data:data.map(d=>d.promoCount),backgroundColor:'#9FE1CB',stack:'c'},
+    {label:'Attrition',data:data.map(d=>d.attrCount),backgroundColor:'#A32D2D',stack:'c'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:dlCfg(capmax*0.12,v=>v>0?v:'','#fff',11)},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{stepSize:1,font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  makeChart('ae_costChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'AE base',data:data.map(d=>Math.round(d.costBase)),backgroundColor:'#534AB7',stack:'c'},
+    {label:'AE comm',data:data.map(d=>Math.round(d.costComm)),backgroundColor:'#AFA9EC',stack:'c'},
+    {label:'Mgr base',data:data.map(d=>Math.round(d.mgrBase)),backgroundColor:'#0F6E56',stack:'c'},
+    {label:'Mgr comm',data:data.map(d=>Math.round(d.mgrComm)),backgroundColor:'#9FE1CB',stack:'c'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.raw.toLocaleString()}},datalabels:{display:ctx=>ctx.dataset.data[ctx.dataIndex]>=cmax*0.10,color:'#fff',font:{size:10,weight:'600'},formatter:v=>{const n=Math.round(v);return n>=1000?'$'+(n/1000).toFixed(0)+'K':'$'+n;},textAlign:'center',anchor:'center',align:'center',clamp:true}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{callback:v=>'$'+Math.round(v/1000)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  let html=`<table><thead><tr><th>Month</th><th>Full</th><th>Ramp</th><th>Pipeline</th><th>SQLs</th><th>Demos</th><th>Closed</th><th>Bookings</th><th>AE base</th><th>AE comm</th><th>Mgr</th><th>Total cost</th></tr></thead><tbody>`;
+  data.forEach((d,i)=>{html+=`<tr${i%2===0?' class="alt"':''}><td>${aeLabel(i)}</td><td>${d.fullCount}</td><td>${d.rampCount}</td><td>${fmtDollar(d.pipeline)}</td><td>${d.sqls.toFixed(1)}</td><td>${d.demos.toFixed(1)}</td><td>${d.closed.toFixed(1)}</td><td>${fmtDollar(d.bookings)}</td><td>${fmtDollar(d.costBase)}</td><td>${fmtDollar(d.costComm)}</td><td>${fmtDollar(d.mgrBase+d.mgrComm)}</td><td>${fmtDollar(d.costTotal)}</td></tr>`;});
+  html+=`</tbody><tfoot><tr><td>Total</td><td></td><td></td><td>${fmtDollar(tP)}</td><td>${(tP/asp).toFixed(1)}</td><td>${(tP/asp*s2d).toFixed(1)}</td><td>${(tP/asp*s2d*d2c).toFixed(1)}</td><td>${fmtDollar(tB)}</td><td>${fmtDollar(data.reduce((s,d)=>s+d.costBase,0))}</td><td>${fmtDollar(data.reduce((s,d)=>s+d.costComm,0))}</td><td>${fmtDollar(data.reduce((s,d)=>s+d.mgrBase+d.mgrComm,0))}</td><td>${fmtDollar(tC)}</td></tr></tfoot></table>`;
+  document.getElementById('ae_paneTable').innerHTML=html;
+}
+
+// ══════════════════════════════════════════════════════
+// MARKETING TAB
+// ══════════════════════════════════════════════════════
+const MKT_MONTHS=['Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan'];
+let mktPlanData=[];
+
+function mktBuildSeasonSliders(){
+  const container=document.getElementById('mkt_seasonSliders');
+  container.innerHTML='';
+  MKT_MONTHS.forEach((m,i)=>{
+    const def=Math.round(DEFAULT_SEASON_PCT[i]*0.12*100);
+    const d=document.createElement('div');
+    d.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:5px;';
+    d.innerHTML=`<span style="font-size:11px;color:var(--text3);min-width:32px;">${m}</span>
+      <input type="range" id="mkt_s_${i}" min="20" max="200" step="5" value="100" style="flex:1;accent-color:var(--coral);" oninput="document.getElementById('mkt_sv_${i}').textContent=this.value+'%';mktRecalc()">
+      <span id="mkt_sv_${i}" style="font-size:12px;font-weight:600;min-width:36px;text-align:right;color:var(--coral);">100%</span>`;
+    container.appendChild(d);
+  });
+}
+
+function mktSwitchTab(tab,el){
+  ['funnel','pipeline','table'].forEach(t=>{
+    const p=document.getElementById('mkt_pane'+t.charAt(0).toUpperCase()+t.slice(1));
+    if(p) p.style.display=t===tab?'':'none';
+  });
+  document.querySelectorAll('#page-marketing .inner-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function mktRecalc(){
+  const baseLds=parseFloat(document.getElementById('mkt_leads').value)||500;
+  const l2m=parseFloat(document.getElementById('mkt_leadToMql').value)/100;
+  const m2s=parseFloat(document.getElementById('mkt_mqlToSql').value)/100;
+  const s2o=parseFloat(document.getElementById('mkt_sqlToOpp').value)/100;
+  const ov=parseFloat(document.getElementById('mkt_oppValue').value)||8000;
+  const ptgt=parseFloat(document.getElementById('mkt_pipelineTarget').value)||500000;
+  const spend=parseFloat(document.getElementById('mkt_spend').value)||30000;
+  const hc=parseFloat(document.getElementById('mkt_headcount').value)||200000;
+  const fixed=parseFloat(document.getElementById('mkt_fixed').value)||5000;
+
+  const data=[];
+  for(let m=0;m<12;m++){
+    const mult=parseFloat(document.getElementById('mkt_s_'+m)?.value||100)/100;
+    const leads=baseLds*mult;
+    const mqls=leads*l2m; const sqls=mqls*m2s; const opps=sqls*s2o;
+    const pipeline=opps*ov;
+    const cost=(hc/12)+spend+fixed;
+    data.push({m,leads,mqls,sqls,opps,pipeline,cost,target:ptgt});
+  }
+  mktPlanData=data;
+
+  const tL=data.reduce((s,d)=>s+d.leads,0),tM=data.reduce((s,d)=>s+d.mqls,0),
+        tS=data.reduce((s,d)=>s+d.sqls,0),tO=data.reduce((s,d)=>s+d.opps,0),
+        tP=data.reduce((s,d)=>s+d.pipeline,0),tC=data.reduce((s,d)=>s+d.cost,0);
+  const cpo=tO>0?tC/tO:0;
+
+  document.getElementById('mkt_summaryCards').innerHTML=`
+    <div class="metric-card coral"><div class="metric-label">Leads (12mo)</div><div class="metric-value">${Math.round(tL).toLocaleString()}</div><div class="metric-sub">${Math.round(l2m*100)}% → MQL</div></div>
+    <div class="metric-card amber"><div class="metric-label">MQLs (12mo)</div><div class="metric-value">${Math.round(tM).toLocaleString()}</div><div class="metric-sub">${Math.round(m2s*100)}% → SQL</div></div>
+    <div class="metric-card blue"><div class="metric-label">SQLs (12mo)</div><div class="metric-value">${Math.round(tS).toLocaleString()}</div><div class="metric-sub">${Math.round(s2o*100)}% → opp</div></div>
+    <div class="metric-card green"><div class="metric-label">Pipeline (12mo)</div><div class="metric-value">${fmtDollar(tP)}</div><div class="metric-sub">${Math.round(tO)} opps @ $${ov.toLocaleString()}</div></div>
+    <div class="metric-card gray"><div class="metric-label">Cost / opportunity</div><div class="metric-value">$${Math.round(cpo).toLocaleString()}</div><div class="metric-sub">${fmtDollar(tC)} total spend</div></div>`;
+
+  const labels=MKT_MONTHS;
+  const fmax=Math.max(...data.map(d=>d.mqls),1);
+  makeChart('mkt_funnelChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'MQLs',data:data.map(d=>Math.round(d.mqls)),backgroundColor:'#D85A30',stack:'f'},
+    {label:'SQLs',data:data.map(d=>Math.round(d.sqls)),backgroundColor:'#BA7517',stack:'f'},
+    {label:'Opps',data:data.map(d=>Math.round(d.opps)),backgroundColor:'#3B6D11',stack:'f'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+Math.round(c.raw).toLocaleString()}},datalabels:dlCfg(fmax*0.08,v=>Math.round(v),'#fff',11)},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  const pmax=Math.max(...data.map(d=>d.pipeline),ptgt,1);
+  makeChart('mkt_pipelineChart',{type:'bar',plugins:[ChartDataLabels],data:{labels,datasets:[
+    {label:'Pipeline',data:data.map(d=>Math.round(d.pipeline)),backgroundColor:'#3B6D11'},
+    {label:'Target',data:data.map(_=>ptgt),backgroundColor:'rgba(0,0,0,0.06)',borderRadius:0}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+Math.round(c.raw).toLocaleString()}},datalabels:{display:ctx=>ctx.datasetIndex===0&&ctx.dataset.data[ctx.dataIndex]>=pmax*0.08,color:'#fff',font:{size:10,weight:'600'},formatter:v=>fmtDollar(v),textAlign:'center',anchor:'center',align:'center',clamp:true}},scales:{x:{ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  let html=`<table><thead><tr><th>Month</th><th>Leads</th><th>MQLs</th><th>SQLs</th><th>Opps</th><th>Pipeline</th><th>vs Target</th><th>Mkt cost</th></tr></thead><tbody>`;
+  data.forEach((d,i)=>{
+    const diff=d.pipeline-ptgt;
+    html+=`<tr${i%2===0?' class="alt"':''}><td>${labels[i]}</td><td>${Math.round(d.leads)}</td><td>${Math.round(d.mqls)}</td><td>${Math.round(d.sqls)}</td><td>${Math.round(d.opps)}</td><td>${fmtDollar(d.pipeline)}</td><td class="${diff>=0?'pos':'neg'}">${diff>=0?'+':''}${fmtDollar(diff)}</td><td>${fmtDollar(d.cost)}</td></tr>`;
+  });
+  html+=`</tbody><tfoot><tr><td>Total</td><td>${Math.round(tL)}</td><td>${Math.round(tM)}</td><td>${Math.round(tS)}</td><td>${Math.round(tO)}</td><td>${fmtDollar(tP)}</td><td class="${tP>=ptgt*12?'pos':'neg'}">${tP>=ptgt*12?'+':''}${fmtDollar(tP-ptgt*12)}</td><td>${fmtDollar(tC)}</td></tr></tfoot></table>`;
+  document.getElementById('mkt_paneTable').innerHTML=html;
+}
+
+// ══════════════════════════════════════════════════════
+// ACTUALS TAB
+// ══════════════════════════════════════════════════════
+let actualsData=[];
+
+function actualsLoad(){
+  try{actualsData=JSON.parse(localStorage.getItem('soraban_actuals')||'[]');}catch{actualsData=[];}
+  actualsRender();
+}
+
+function actualsSave(){
+  try{localStorage.setItem('soraban_actuals',JSON.stringify(actualsData));}catch(e){console.warn('Storage unavailable',e);}
+}
+
+function actualsAddWeek(){
+  const today=new Date(); const d=today.toISOString().split('T')[0];
+  document.getElementById('actuals_weekDate').value=d;
+}
+
+function actualsSaveEntry(){
+  const date=document.getElementById('actuals_weekDate').value;
+  if(!date){alert('Please select a week date.');return;}
+  const entry={
+    date,
+    bdr:{dials:+document.getElementById('act_bdr_dials').value||0,convs:+document.getElementById('act_bdr_convs').value||0,sched:+document.getElementById('act_bdr_sched').value||0,held:+document.getElementById('act_bdr_held').value||0,pipeline:+document.getElementById('act_bdr_pipeline').value||0},
+    ae:{sqls:+document.getElementById('act_ae_sqls').value||0,demos:+document.getElementById('act_ae_demos').value||0,proposals:+document.getElementById('act_ae_proposals').value||0,closed:+document.getElementById('act_ae_closed').value||0,bookings:+document.getElementById('act_ae_bookings').value||0},
+    mkt:{leads:+document.getElementById('act_mkt_leads').value||0,mqls:+document.getElementById('act_mkt_mqls').value||0,sqls:+document.getElementById('act_mkt_sqls').value||0,opps:+document.getElementById('act_mkt_opps').value||0,pipeline:+document.getElementById('act_mkt_pipeline').value||0}
+  };
+  actualsData=actualsData.filter(e=>e.date!==date);
+  actualsData.push(entry);
+  actualsData.sort((a,b)=>b.date.localeCompare(a.date));
+  actualsSave(); actualsRender();
+  ['act_bdr_dials','act_bdr_convs','act_bdr_sched','act_bdr_held','act_bdr_pipeline','act_ae_sqls','act_ae_demos','act_ae_proposals','act_ae_closed','act_ae_bookings','act_mkt_leads','act_mkt_mqls','act_mkt_sqls','act_mkt_opps','act_mkt_pipeline'].forEach(id=>{document.getElementById(id).value='';});
+}
+
+function actualsDeleteEntry(date){
+  if(!confirm('Delete entry for '+date+'?')) return;
+  actualsData=actualsData.filter(e=>e.date!==date);
+  actualsSave(); actualsRender();
+}
+
+function actualsRender(){
+  const c=document.getElementById('actuals_entries');
+  if(actualsData.length===0){c.innerHTML='<p style="color:var(--text3);font-size:13px;padding:16px 0;">No entries yet. Add your first weekly entry above.</p>';return;}
+  c.innerHTML=actualsData.map(e=>`
+    <div class="week-entry">
+      <div class="week-header">
+        <div><div class="week-label">Week of ${e.date}</div></div>
+        <button class="btn-remove" onclick="actualsDeleteEntry('${e.date}')" title="Delete">×</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font-size:12px;">
+        <div>
+          <div class="actuals-section-label">BDR</div>
+          ${[['Dials',e.bdr.dials],['Conversations',e.bdr.convs],['Scheduled',e.bdr.sched],['Held',e.bdr.held],['Pipeline','$'+fmtK(e.bdr.pipeline)]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--text3)">${l}</span><span style="font-weight:600;">${v}</span></div>`).join('')}
+        </div>
+        <div>
+          <div class="actuals-section-label">AE</div>
+          ${[['SQLs',e.ae.sqls],['Demos',e.ae.demos],['Proposals',e.ae.proposals],['Closed',e.ae.closed],['Bookings','$'+fmtK(e.ae.bookings)]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--text3)">${l}</span><span style="font-weight:600;">${v}</span></div>`).join('')}
+        </div>
+        <div>
+          <div class="actuals-section-label">Marketing</div>
+          ${[['Leads',e.mkt.leads],['MQLs',e.mkt.mqls],['SQLs',e.mkt.sqls],['Opps',e.mkt.opps],['Pipeline','$'+fmtK(e.mkt.pipeline)]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--text3)">${l}</span><span style="font-weight:600;">${v}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// COMPANY PLAN TAB
+// ══════════════════════════════════════════════════════
+function companySwitchTab(tab,el){
+  ['bdr','ae','mkt','combined'].forEach(t=>{
+    const p=document.getElementById('company_pane'+t.charAt(0).toUpperCase()+t.slice(1));
+    if(p) p.style.display=t===tab?'':'none';
+  });
+  document.querySelectorAll('#page-company .inner-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function companyRecalc(){
+  // Aggregate actuals by month (Feb=0 ... Jan=11 based on bdr fiscal)
+  const sm=bdrGetSM(), sy=bdrGetSY();
+  const monthActuals=Array.from({length:12},()=>({bdr_held:0,bdr_pipeline:0,ae_bookings:0,ae_pipeline:0,mkt_pipeline:0,mkt_mqls:0,mkt_sqls:0}));
+
+  actualsData.forEach(e=>{
+    const d=new Date(e.date+'T00:00:00');
+    const calM=d.getMonth();
+    // find forecast offset
+    let offset=(calM-sm+12)%12;
+    // check year
+    const entryYear=d.getFullYear();
+    const expectedYear=sy+Math.floor((sm+offset)/12);
+    if(entryYear!==expectedYear) offset=(offset+12)%12; // rough yearly wrap
+    if(offset>=0&&offset<12){
+      monthActuals[offset].bdr_held+=e.bdr.held;
+      monthActuals[offset].bdr_pipeline+=e.bdr.pipeline;
+      monthActuals[offset].ae_bookings+=e.ae.bookings;
+      monthActuals[offset].ae_pipeline+=e.ae.sqls*(parseFloat(document.getElementById('ae_asp').value)||8000);
+      monthActuals[offset].mkt_pipeline+=e.mkt.pipeline;
+      monthActuals[offset].mkt_mqls+=e.mkt.mqls;
+      monthActuals[offset].mkt_sqls+=e.mkt.sqls;
+    }
+  });
+
+  const labels=Array.from({length:12},(_,i)=>bdrLabel(i));
+
+  // BDR plan vs actual — meetings held
+  const bdrPlan=bdrPlanData.length?bdrPlanData.map(d=>parseFloat(d.held.toFixed(1))):Array(12).fill(0);
+  const bdrActual=monthActuals.map(m=>m.bdr_held);
+  makeChart('company_bdrChart',{type:'bar',data:{labels,datasets:[
+    {label:'Plan — meetings held',data:bdrPlan,backgroundColor:'rgba(59,109,17,0.25)',borderColor:'#3B6D11',borderWidth:1.5},
+    {label:'Actual — meetings held',data:bdrActual,backgroundColor:'#185FA5'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+parseFloat(c.raw).toFixed(1)}}},scales:{x:{ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  // AE plan vs actual — bookings
+  const aePlan=aePlanData.length?aePlanData.map(d=>Math.round(d.bookings)):Array(12).fill(0);
+  const aeActual=monthActuals.map(m=>Math.round(m.ae_bookings));
+  makeChart('company_aeChart',{type:'bar',data:{labels,datasets:[
+    {label:'Plan — bookings',data:aePlan,backgroundColor:'rgba(83,74,183,0.2)',borderColor:'#534AB7',borderWidth:1.5},
+    {label:'Actual — bookings',data:aeActual,backgroundColor:'#185FA5'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+Math.round(c.raw).toLocaleString()}}},scales:{x:{ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  // Marketing plan vs actual — pipeline
+  const mktPlan=mktPlanData.length?mktPlanData.map(d=>Math.round(d.pipeline)):Array(12).fill(0);
+  const mktActual=monthActuals.map(m=>Math.round(m.mkt_pipeline));
+  makeChart('company_mktChart',{type:'bar',data:{labels,datasets:[
+    {label:'Plan — pipeline',data:mktPlan,backgroundColor:'rgba(216,90,48,0.2)',borderColor:'#D85A30',borderWidth:1.5},
+    {label:'Actual — pipeline',data:mktActual,backgroundColor:'#185FA5'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+Math.round(c.raw).toLocaleString()}}},scales:{x:{ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  // Combined plan
+  makeChart('company_combinedChart',{type:'bar',data:{labels,datasets:[
+    {label:'BDR pipeline plan',data:bdrPlanData.length?bdrPlanData.map(d=>Math.round(d.pipeline)):Array(12).fill(0),backgroundColor:'#3B6D11',stack:'c'},
+    {label:'AE bookings plan',data:aePlan,backgroundColor:'#534AB7',stack:'c'},
+    {label:'Mkt pipeline plan',data:mktPlan,backgroundColor:'#D85A30',stack:'c'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': $'+Math.round(c.raw).toLocaleString()}}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45,font:{size:11}}},y:{stacked:true,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+
+  // Summary cards
+  const tBdrPlan=bdrPlan.reduce((s,v)=>s+v,0), tBdrAct=bdrActual.reduce((s,v)=>s+v,0);
+  const tAePlan=aePlan.reduce((s,v)=>s+v,0), tAeAct=aeActual.reduce((s,v)=>s+v,0);
+  const tMktPlan=mktPlan.reduce((s,v)=>s+v,0), tMktAct=mktActual.reduce((s,v)=>s+v,0);
+  const tPlanPipeline=(bdrPlanData.length?bdrPlanData.reduce((s,d)=>s+d.pipeline,0):0)+tMktPlan;
+  const tActPipeline=monthActuals.reduce((s,m)=>s+m.bdr_pipeline+m.mkt_pipeline,0);
+
+  function pct(a,p){return p>0?Math.round(a/p*100):0;}
+  function deltaCard(label,plan,actual,color,isDollar){
+    const d=actual-plan; const p=pct(actual,plan);
+    const dStr=(isDollar?'$':'')+fmtK(Math.abs(d));
+    return `<div class="metric-card ${color}"><div class="metric-label">${label}</div>
+      <div class="metric-value">${isDollar?fmtDollar(actual):Math.round(actual).toLocaleString()}</div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100,p)}%;background:${p>=100?'var(--green)':p>=70?'var(--amber)':'var(--red)'};"></div></div>
+      <div class="metric-sub" style="display:flex;justify-content:space-between;margin-top:4px;">
+        <span>Plan: ${isDollar?fmtDollar(plan):Math.round(plan).toLocaleString()}</span>
+        <span style="color:${d>=0?'var(--green)':'var(--red)'};">${d>=0?'+':'-'}${dStr} (${p}%)</span>
+      </div></div>`;
+  }
+  document.getElementById('company_summaryCards').innerHTML=
+    deltaCard('BDR meetings held YTD',tBdrPlan,tBdrAct,'green',false)+
+    deltaCard('AE bookings YTD',tAePlan,tAeAct,'purple',true)+
+    deltaCard('Marketing pipeline YTD',tMktPlan,tMktAct,'coral',true)+
+    deltaCard('Total pipeline YTD',tPlanPipeline,tActPipeline,'blue',true);
+
+  // Monthly detail table
+  let html=`<table><thead><tr><th>Month</th><th>BDR held plan</th><th>BDR held actual</th><th>AE bookings plan</th><th>AE bookings actual</th><th>Mkt pipeline plan</th><th>Mkt pipeline actual</th></tr></thead><tbody>`;
+  for(let i=0;i<12;i++){
+    const bP=bdrPlan[i]||0, bA=bdrActual[i]||0, aP=aePlan[i]||0, aA=aeActual[i]||0, mP=mktPlan[i]||0, mA=mktActual[i]||0;
+    html+=`<tr${i%2===0?' class="alt"':''}><td>${labels[i]}</td><td>${bP.toFixed(1)}</td><td class="${bA>=bP?'pos':'neg'}">${bA.toFixed(1)}</td><td>${fmtDollar(aP)}</td><td class="${aA>=aP?'pos':'neg'}">${fmtDollar(aA)}</td><td>${fmtDollar(mP)}</td><td class="${mA>=mP?'pos':'neg'}">${fmtDollar(mA)}</td></tr>`;
+  }
+  html+=`</tbody><tfoot><tr><td>Total</td><td>${tBdrPlan.toFixed(1)}</td><td class="${tBdrAct>=tBdrPlan?'pos':'neg'}">${tBdrAct.toFixed(1)}</td><td>${fmtDollar(tAePlan)}</td><td class="${tAeAct>=tAePlan?'pos':'neg'}">${fmtDollar(tAeAct)}</td><td>${fmtDollar(tMktPlan)}</td><td class="${tMktAct>=tMktPlan?'pos':'neg'}">${fmtDollar(tMktAct)}</td></tr></tfoot></table>`;
+  document.getElementById('company_detailTable').innerHTML=html;
+}
+
+// ══════════════════════════════════════════════════════
+// VERSION SAVE / RESTORE / COMPARE
+// ══════════════════════════════════════════════════════
+
+const VERSION_FIELDS = {
+  bdr: ['bdr_attainment','bdr_rampMonths','bdr_noshow','bdr_meetToDemo','bdr_winRate','bdr_dealValue',
+        'bdr_dialToConv','bdr_convToSched','bdr_weeksPerMonth',
+        'bdr_t1_quota','bdr_t1_base','bdr_t1_otc',
+        'bdr_t2_quota','bdr_t2_base','bdr_t2_otc',
+        'bdr_t3_quota','bdr_t3_base','bdr_t3_otc','bdr_t3_bkgQuota','bdr_t3_bkgOtc',
+        'bdr_mgrBase','bdr_mgrOTC','bdr_mgrQuotaPct','bdr_startMonth','bdr_startYear'],
+  ae:  ['ae_pipelineQuota','ae_attainment','ae_rampMonths','ae_asp','ae_salesCycle',
+        'ae_sqlToDemo','ae_demoToClose','ae_winRate',
+        'ae_baseSalary','ae_otcAmount','ae_mgrBase','ae_mgrOTC','ae_mgrQuotaPct',
+        'ae_startMonth','ae_startYear'],
+  mkt: ['mkt_leads','mkt_leadToMql','mkt_mqlToSql','mkt_sqlToOpp','mkt_oppValue',
+        'mkt_pipelineTarget','mkt_spend','mkt_headcount','mkt_fixed']
+};
+
+const VERSION_METRICS = {
+  bdr: (d) => [
+    {label:'Meetings held (12mo)', val: Math.round(d.reduce((s,r)=>s+r.held,0)).toLocaleString()},
+    {label:'Pipeline generated',   val: fmtDollar(d.reduce((s,r)=>s+r.pipeline,0))},
+    {label:'Closed won (12mo)',    val: Math.round(d.reduce((s,r)=>s+r.won,0)).toLocaleString()},
+    {label:'Revenue (12mo)',       val: fmtDollar(d.reduce((s,r)=>s+r.revenue,0))},
+    {label:'Total team cost',      val: fmtDollar(d.reduce((s,r)=>s+r.costTotal,0))}
+  ],
+  ae: (d) => [
+    {label:'Pipeline (12mo)',  val: fmtDollar(d.reduce((s,r)=>s+r.pipeline,0))},
+    {label:'Bookings (12mo)', val: fmtDollar(d.reduce((s,r)=>s+r.bookings,0))},
+    {label:'Demos (12mo)',    val: Math.round(d.reduce((s,r)=>s+r.demos,0)).toLocaleString()},
+    {label:'Closed (12mo)',   val: Math.round(d.reduce((s,r)=>s+r.closed,0)).toLocaleString()},
+    {label:'Total AE cost',   val: fmtDollar(d.reduce((s,r)=>s+r.costTotal,0))}
+  ],
+  mkt: (d) => [
+    {label:'Leads (12mo)',    val: Math.round(d.reduce((s,r)=>s+r.leads,0)).toLocaleString()},
+    {label:'MQLs (12mo)',     val: Math.round(d.reduce((s,r)=>s+r.mqls,0)).toLocaleString()},
+    {label:'SQLs (12mo)',     val: Math.round(d.reduce((s,r)=>s+r.sqls,0)).toLocaleString()},
+    {label:'Pipeline (12mo)',val: fmtDollar(d.reduce((s,r)=>s+r.pipeline,0))},
+    {label:'Mkt spend (12mo)',val: fmtDollar(d.reduce((s,r)=>s+r.cost,0))}
+  ]
+};
+
+function captureInputs(tab) {
+  const state = {};
+  (VERSION_FIELDS[tab]||[]).forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) state[id]=el.value;
+  });
+  // Capture season % sliders
+  if(tab==='bdr') {
+    state._season={};
+    for(let c=0;c<12;c++){const el=document.getElementById('bdr_spct_'+c);if(el)state._season[c]=el.value;}
+  }
+  if(tab==='ae') {
+    state._season={};
+    for(let c=0;c<12;c++){const el=document.getElementById('ae_spct_'+c);if(el)state._season[c]=el.value;}
+  }
+  if(tab==='mkt') {
+    state._season={};
+    for(let i=0;i<12;i++){const el=document.getElementById('mkt_s_'+i);if(el)state._season[i]=el.value;}
+  }
+  return state;
+}
+
+function restoreInputs(tab, state) {
+  (VERSION_FIELDS[tab]||[]).forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&state[id]!==undefined) el.value=state[id];
+  });
+  if(state._season) {
+    Object.entries(state._season).forEach(([k,v])=>{
+      if(tab==='bdr'){
+        const ni=document.getElementById('bdr_spct_'+k); if(ni) ni.value=v;
+        const ri=document.getElementById('bdr_srange_'+k); if(ri) ri.value=v;
+        const lbl=document.getElementById('bdr_spv_'+k); if(lbl) lbl.textContent=v+'%';
+      } else if(tab==='ae'){
+        const el=document.getElementById('ae_spct_'+k); if(el) el.value=v;
+      } else if(tab==='mkt'){
+        const el=document.getElementById('mkt_s_'+k); if(el) el.value=v;
+        const lbl=document.getElementById('mkt_sv_'+k); if(lbl) lbl.textContent=v+'%';
+      }
+    });
+  }
+  // Sync range display values
+  if(tab==='bdr'){
+    ['bdr_attainment','bdr_noshow','bdr_meetToDemo','bdr_winRate','bdr_dialToConv','bdr_convToSched','bdr_mgrQuotaPct'].forEach(id=>{
+      const el=document.getElementById(id); const val=el?el.value:'';
+      const disp=document.getElementById(id+'Val'); if(disp) disp.textContent=val+'%';
+    });
+    bdrBuildRampSliders(); bdrBuildSeasonRows(); bdrRecalc();
+  } else if(tab==='ae'){
+    ['ae_attainment','ae_sqlToDemo','ae_demoToClose','ae_winRate','ae_mgrQuotaPct'].forEach(id=>{
+      const el=document.getElementById(id); const disp=document.getElementById(id+'Val');
+      if(el&&disp) disp.textContent=el.value+'%';
+    });
+    aeBuildRampSliders(); aeBuildSeasonRows(); aeRecalc();
+  } else if(tab==='mkt'){
+    ['mkt_leadToMql','mkt_mqlToSql','mkt_sqlToOpp'].forEach(id=>{
+      const el=document.getElementById(id); const disp=document.getElementById(id+'Val');
+      if(el&&disp) disp.textContent=el.value+'%';
+    });
+    mktRecalc();
+  }
+}
+
+function getPlanData(tab) {
+  if(tab==='bdr') return bdrPlanData;
+  if(tab==='ae')  return aePlanData;
+  if(tab==='mkt') return mktPlanData;
+  return [];
+}
+
+function loadVersions(tab) {
+  try { return JSON.parse(localStorage.getItem('soraban_versions_'+tab)||'[]'); } catch { return []; }
+}
+function storeVersions(tab, vers) {
+  try { localStorage.setItem('soraban_versions_'+tab, JSON.stringify(vers)); } catch {}
+}
+
+function saveVersion(tab) {
+  const name = prompt('Name this version:', 'Version '+(loadVersions(tab).length+1));
+  if(!name) return;
+  const vers = loadVersions(tab);
+  vers.unshift({
+    id: Date.now(),
+    name: name.trim(),
+    ts: new Date().toLocaleString(),
+    state: captureInputs(tab),
+    metrics: VERSION_METRICS[tab] ? VERSION_METRICS[tab](getPlanData(tab)) : []
+  });
+  storeVersions(tab, vers);
+  renderVersionsDrawer(tab, true);
+}
+
+function deleteVersion(tab, id) {
+  if(!confirm('Delete this version?')) return;
+  const vers = loadVersions(tab).filter(v=>v.id!==id);
+  storeVersions(tab, vers);
+  renderVersionsDrawer(tab, true);
+}
+
+function restoreVersion(tab, id) {
+  const v = loadVersions(tab).find(v=>v.id===id);
+  if(!v) return;
+  if(!confirm('Restore "'+v.name+'"? This will overwrite your current settings.')) return;
+  restoreInputs(tab, v.state);
+  toggleVersions(tab, false);
+}
+
+let _compareSelections = {};
+
+function toggleVersions(tab, forceOpen) {
+  const drawer = document.getElementById(tab+'_versionsDrawer');
+  if(!drawer) return;
+  const isOpen = drawer.style.display!=='none';
+  drawer.style.display = (forceOpen===true||!isOpen) ? 'block' : 'none';
+  if(drawer.style.display==='block') renderVersionsDrawer(tab, false);
+}
+
+function renderVersionsDrawer(tab, keepOpen) {
+  const drawer = document.getElementById(tab+'_versionsDrawer');
+  if(!drawer) return;
+  if(keepOpen) drawer.style.display='block';
+  const vers = loadVersions(tab);
+  const countEl = document.getElementById(tab+'_versionCount');
+  if(countEl) countEl.textContent = vers.length ? vers.length+' saved' : '';
+
+  if(vers.length===0){
+    drawer.innerHTML=`<div class="versions-drawer"><p style="font-size:13px;color:var(--text3);text-align:center;padding:12px 0;">No saved versions yet. Click "Save version" to capture the current state.</p></div>`;
+    return;
+  }
+
+  const sel = _compareSelections[tab]||[];
+  let html=`<div class="versions-drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="versions-drawer-title" style="margin-bottom:0;">Saved versions</div>
+      ${sel.length===2?`<button class="btn-compare" onclick="showCompare('${tab}')" style="font-size:12px;padding:5px 12px;">Compare selected →</button>`:'<span style="font-size:12px;color:var(--text3);">Select 2 to compare</span>'}
+    </div>`;
+
+  vers.forEach(v=>{
+    const checked = sel.includes(v.id);
+    html+=`<div class="version-item">
+      <input type="checkbox" class="version-check" ${checked?'checked':''} onchange="toggleCompareSelect('${tab}',${v.id},this.checked)">
+      <div class="version-item-info">
+        <div class="version-name">${v.name}</div>
+        <div class="version-ts">${v.ts}</div>
+      </div>
+      <div class="version-actions">
+        <button class="btn-v restore" onclick="restoreVersion('${tab}',${v.id})">Restore</button>
+        <button class="btn-v danger" onclick="deleteVersion('${tab}',${v.id})">Delete</button>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+
+  // Compare panel
+  if(sel.length===2) {
+    const v1=vers.find(v=>v.id===sel[0]), v2=vers.find(v=>v.id===sel[1]);
+    if(v1&&v2&&v1.metrics&&v2.metrics&&v1.metrics.length) {
+      html+=`<div class="compare-panel">
+        <div class="compare-header">
+          <div class="compare-col-head">
+            <div style="font-weight:700;color:var(--text);">${v1.name}</div>
+            <div style="font-size:11px;color:var(--text3);font-weight:400;margin-top:2px;">${v1.ts}</div>
+          </div>
+          <div class="compare-col-head">
+            <div style="font-weight:700;color:var(--text);">${v2.name}</div>
+            <div style="font-size:11px;color:var(--text3);font-weight:400;margin-top:2px;">${v2.ts}</div>
+          </div>
+        </div>`;
+      v1.metrics.forEach((m,i)=>{
+        const m2=v2.metrics[i]||{val:'—'};
+        html+=`<div class="compare-row">
+          <div class="compare-row-label">${m.label}</div>
+          <div class="compare-cell">${m.val}</div>
+          <div class="compare-cell">${m2.val}</div>
+        </div>`;
+      });
+      html+=`</div>`;
+    }
+  }
+
+  drawer.innerHTML=html;
+}
+
+function toggleCompareSelect(tab, id, checked) {
+  if(!_compareSelections[tab]) _compareSelections[tab]=[];
+  if(checked) {
+    _compareSelections[tab].push(id);
+    if(_compareSelections[tab].length>2) _compareSelections[tab].shift();
+  } else {
+    _compareSelections[tab]=_compareSelections[tab].filter(x=>x!==id);
+  }
+  renderVersionsDrawer(tab, false);
+}
+
+function showCompare(tab) { renderVersionsDrawer(tab, false); }
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+// Set today's date in actuals
+const today=new Date(); document.getElementById('actuals_weekDate').value=today.toISOString().split('T')[0];
+
+// BDR init
+bdrBuildRampSliders(); bdrBuildSeasonRows();
+bdrAddLegacyRep('Rep 1'); bdrAddLegacyRep('Rep 2'); bdrAddLegacyRep('Rep 3');
+bdrAddNewHire('New Hire 1',1); bdrAddNewHire('New Hire 2',2);
+bdrUpdateFunnelPreview(); bdrRecalcActivity();
+
+// AE init
+aeBuildRampSliders(); aeBuildSeasonRows();
+aeAddLegacyRep('AE 1'); aeAddLegacyRep('AE 2');
+aeAddNewHire('AE New Hire 1',2);
+
+// Marketing init
+mktBuildSeasonSliders(); mktRecalc();
+
+// Actuals init
+actualsLoad();
+</script>
+</body>
+</html>
